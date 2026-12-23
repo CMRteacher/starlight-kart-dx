@@ -461,45 +461,134 @@
   };
 
   // =========================================================
-  // 2. QUESTION BANK (SdA 2º TRIM PROFESIONES & 3º TRIM UNIVERSO)
+  // 2. QUESTION BANK (100 PREGUNTAS: MATES, LENGUA, CIENCIAS)
   // =========================================================
   const DEFAULT_QUESTIONS = {
     profesiones: [
-      { q: '¿Qué profesional apaga incendios y rescata personas en emergencias?', a: 'Bombero / Bombera', opts: ['Bombero / Bombera', 'Arquitecto / Arquitecta', 'Cartero / Cartero', 'Bibliotecario / Bibliotecaria'] },
-      { q: '¿Quién diseña los planos de casas, puentes y edificios?', a: 'Arquitecto / Arquitecta', opts: ['Arquitecto / Arquitecta', 'Veterinario / Veterinaria', 'Panadero / Panadera', 'Piloto'] },
-      { q: '¿Qué profesional cuida y cura a los animales cuando enferman?', a: 'Veterinario / Veterinaria', opts: ['Veterinario / Veterinaria', 'Dentista', 'Mecánico / Mecánica', 'Peluquero / Peluquera'] },
-      { q: '¿Qué herramienta usa principalmente un médico para escuchar el corazón?', a: 'Estetoscopio', opts: ['Estetoscopio', 'Martillo', 'Telescopio', 'Pincel'] },
-      { q: '¿Quién prepara recetas deliciosas en un restaurante?', a: 'Chef / Cocinero', opts: ['Chef / Cocinero', 'Astronauta', 'Electricista', 'Juez / Jueza'] },
-      { q: '¿Qué profesional arregla averías de coches y motos en un taller?', a: 'Mecánico / Mecánica', opts: ['Mecánico / Mecánica', 'Farmacéutico / Farmacéutica', 'Periodista', 'Actor / Actriz'] },
-      { q: '¿Quién investiga noticias y las cuenta en televisión, radio o prensa?', a: 'Periodista', opts: ['Periodista', 'Carpintero / Carpintera', 'Agricultor / Agricultora', 'Fontanero / Fontanera'] },
-      { q: '¿Qué profesional trabaja la madera para fabricar muebles?', a: 'Carpintero / Carpintera', opts: ['Carpintero / Carpintera', 'Sastre', 'Biólogo / Bióloga', 'Astrónomo / Astrónoma'] },
-      { q: '¿Quién cultiva frutas, verduras y cereales en el campo?', a: 'Agricultor / Agricultora', opts: ['Agricultor / Agricultora', 'Programador / Programadora', 'Policía', 'Músico / Música'] },
-      { q: '¿Qué profesional crea videojuegos y aplicaciones con código?', a: 'Programador / Programadora', opts: ['Programador / Programadora', 'Panadero / Panadera', 'Cartero / Cartero', 'Jardinero / Jardinera'] },
-      { q: '¿Quién pilota aviones para llevar pasajeros por todo el mundo?', a: 'Piloto de aviación', opts: ['Piloto de aviación', 'Marinero / Marinera', 'Maquinista', 'Taxista'] },
-      { q: '¿Qué profesional revisa y cuida nuestra salud dental?', a: 'Dentista', opts: ['Dentista', 'Oftalmólogo / Oftalmóloga', 'Fisioterapeuta', 'Enfermero / Enfermera'] }
+      // --- MATEMÁTICAS (PROFESIONES) ---
+      { sub: '🧮 Matemáticas', q: 'Un panadero hornea 6 bandejas con 8 barras de pan cada una. ¿Cuántas barras tiene en total?', a: '48 barras', opts: ['48 barras', '42 barras', '54 barras', '36 barras'] },
+      { sub: '🧮 Matemáticas', q: 'Una veterinaria atiende a 15 perros por la mañana y 12 gatos por la tarde. ¿Cuántos animales atendió?', a: '27 animales', opts: ['27 animales', '25 animales', '29 animales', '23 animales'] },
+      { sub: '🧮 Matemáticas', q: 'Un arquitecto mide una sala de 9 metros de largo y 4 de ancho. ¿Cuál es su área?', a: '36 m²', opts: ['36 m²', '26 m²', '13 m²', '40 m²'] },
+      { sub: '🧮 Matemáticas', q: 'Un chef reparte 35 fresas en 5 tartas a partes iguales. ¿Cuántas fresas pone en cada tarta?', a: '7 fresas', opts: ['7 fresas', '6 fresas', '8 fresas', '5 fresas'] },
+      { sub: '🧮 Matemáticas', q: 'Una librera vende un cuento por 14 € y le pagan con un billete de 20 €. ¿Cuánto devuelve?', a: '6 €', opts: ['6 €', '4 €', '8 €', '5 €'] },
+      { sub: '🧮 Matemáticas', q: 'Un cartero reparte 100 cartas. Si ya ha entregado 64, ¿cuántas le faltan?', a: '36 cartas', opts: ['36 cartas', '46 cartas', '34 cartas', '26 cartas'] },
+      { sub: '🧮 Matemáticas', q: 'Una carpintera corta un listón de 2 metros en 4 trozos iguales. ¿Cuánto mide cada trozo?', a: '50 cm', opts: ['50 cm', '25 cm', '40 cm', '100 cm'] },
+      { sub: '🧮 Matemáticas', q: 'Un médico trabaja turnos de 8 horas. ¿Cuántas horas trabaja en 5 días?', a: '40 horas', opts: ['40 horas', '35 horas', '45 horas', '38 horas'] },
+      { sub: '🧮 Matemáticas', q: 'Una florista hace ramos de 9 rosas. Si tiene 63 rosas, ¿cuántos ramos puede hacer?', a: '7 ramos', opts: ['7 ramos', '6 ramos', '8 ramos', '9 ramos'] },
+      { sub: '🧮 Matemáticas', q: 'Un mecánico cambia las 4 ruedas a 12 coches. ¿Cuántas ruedas ha puesto en total?', a: '48 ruedas', opts: ['48 ruedas', '44 ruedas', '36 ruedas', '52 ruedas'] },
+      { sub: '🧮 Matemáticas', q: 'Una maestra compra 3 cajas de 25 lápices cada una. ¿Cuántos lápices tiene?', a: '75 lápices', opts: ['75 lápices', '65 lápices', '85 lápices', '70 lápices'] },
+      { sub: '🧮 Matemáticas', q: 'Un bombero sube una escalera de 30 peldaños y está justo en la mitad. ¿En qué peldaño está?', a: 'Peldaño 15', opts: ['Peldaño 15', 'Peldaño 12', 'Peldaño 18', 'Peldaño 20'] },
+      { sub: '🧮 Matemáticas', q: 'Un agricultor recoge 240 kg de naranjas y vende la mitad. ¿Cuántos kilos le quedan?', a: '120 kg', opts: ['120 kg', '110 kg', '140 kg', '100 kg'] },
+      { sub: '🧮 Matemáticas', q: 'Una pilota despega a las 10:15 y el vuelo dura 1 hora y 30 minutos. ¿A qué hora aterriza?', a: '11:45', opts: ['11:45', '11:30', '12:00', '11:15'] },
+      { sub: '🧮 Matemáticas', q: 'Un músico ensaya 45 minutos el lunes y 45 minutos el martes. ¿Cuánto ensayó en total?', a: '1 hora y 30 min', opts: ['1 hora y 30 min', '1 hora', '2 horas', '1 hora y 15 min'] },
+      { sub: '🧮 Matemáticas', q: 'Una dentista revisa a 4 pacientes cada hora. ¿Cuántos revisará en 6 horas?', a: '24 pacientes', opts: ['24 pacientes', '20 pacientes', '28 pacientes', '18 pacientes'] },
+      { sub: '🧮 Matemáticas', q: 'Un programador corrige 9 errores de código por la mañana y el doble por la tarde. ¿Cuántos corrigió por la tarde?', a: '18 errores', opts: ['18 errores', '15 errores', '27 errores', '12 errores'] },
+
+      // --- LENGUA (PROFESIONES) ---
+      { sub: '📖 Lengua', q: '¿Cuál de estas palabras pertenece a la familia léxica de "pan"?', a: 'Panadero', opts: ['Panadero', 'Pantalón', 'Pandereta', 'Pantalla'] },
+      { sub: '📖 Lengua', q: '¿Qué profesión está escrita correctamente con "b" o "v"?', a: 'Bombero', opts: ['Bombero', 'Vombero', 'Bonbero', 'Vonbero'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el sinónimo de la palabra "doctor"?', a: 'Médico', opts: ['Médico', 'Carpintero', 'Jardinero', 'Albañil'] },
+      { sub: '📖 Lengua', q: 'En la frase "La rápida periodista escribió la noticia", ¿cuál es el adjetivo?', a: 'Rápida', opts: ['Rápida', 'Periodista', 'Escribió', 'Noticia'] },
+      { sub: '📖 Lengua', q: '¿Cuántas sílabas tiene la palabra "ve-te-ri-na-rio"?', a: '5 sílabas', opts: ['5 sílabas', '4 sílabas', '6 sílabas', '3 sílabas'] },
+      { sub: '📖 Lengua', q: '¿Qué palabra es un verbo relacionado con el trabajo de un chef?', a: 'Cocinar', opts: ['Cocinar', 'Sartén', 'Delantal', 'Cuchara'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el femenino de la profesión "actor"?', a: 'Actriz', opts: ['Actriz', 'Actora', 'Actresa', 'Actoraa'] },
+      { sub: '📖 Lengua', q: '¿Cuál de estas profesiones es una palabra esdrújula (lleva tilde en la antepenúltima sílaba)?', a: 'Mecánico', opts: ['Mecánico', 'Pintor', 'Cartero', 'Juez'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el antónimo de "construir" (lo que hace un albañil)?', a: 'Destruir', opts: ['Destruir', 'Fabricar', 'Edificar', 'Crear'] },
+      { sub: '📖 Lengua', q: '¿Qué profesión lleva "h" inicial?', a: 'Herrero', opts: ['Herrero', 'Electricista', 'Enfermero', 'Escritor'] },
+      { sub: '📖 Lengua', q: 'En "El jardinero riega las flores", ¿cuál es el sujeto?', a: 'El jardinero', opts: ['El jardinero', 'Riega', 'Las flores', 'Riega las flores'] },
+      { sub: '📖 Lengua', q: '¿Cuál de estas palabras es un sustantivo común?', a: 'Arquitecta', opts: ['Arquitecta', 'Amable', 'Diseñar', 'Rápidamente'] },
+      { sub: '📖 Lengua', q: '¿Qué profesión se escribe con "j"?', a: 'Jardinero', opts: ['Jardinero', 'Geólogo', 'Gimnasta', 'Gerente'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el plural correcto de la profesión "juez"?', a: 'Jueces', opts: ['Jueces', 'Juezes', 'Juezs', 'Juecés'] },
+      { sub: '📖 Lengua', q: '¿Qué palabra NO pertenece al campo semántico de las profesiones?', a: 'Hospital', opts: ['Hospital', 'Enfermera', 'Cirujano', 'Pediatra'] },
+      { sub: '📖 Lengua', q: '¿Cómo se llama el aumentativo de "camión" (vehículo del camionero)?', a: 'Camionazo', opts: ['Camionazo', 'Camioncito', 'Camionero', 'Camioneta'] },
+      { sub: '📖 Lengua', q: '¿Qué tiempo verbal aparece en "La maestra enseñó la lección ayer"?', a: 'Pasado', opts: ['Pasado', 'Presente', 'Futuro', 'Infinitivo'] },
+
+      // --- CIENCIAS Y SOCIALES (PROFESIONES) ---
+      { sub: '🔬 Ciencias', q: '¿A qué sector económico pertenece un agricultor o un pescador?', a: 'Sector primario', opts: ['Sector primario', 'Sector secundario', 'Sector terciario', 'Sector digital'] },
+      { sub: '🔬 Ciencias', q: '¿A qué sector económico pertenecen maestros, médicos y policías?', a: 'Sector terciario (servicios)', opts: ['Sector terciario (servicios)', 'Sector primario', 'Sector secundario', 'Sector minero'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional transforma materias primas en productos en una fábrica?', a: 'Sector secundario (industria)', opts: ['Sector secundario (industria)', 'Sector primario', 'Sector terciario', 'Sector agrícola'] },
+      { sub: '🔬 Ciencias', q: '¿Qué instrumento usa un médico para escuchar los latidos del corazón?', a: 'Estetoscopio', opts: ['Estetoscopio', 'Telescopio', 'Microscopio', 'Barómetro'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional estudia las plantas y los ecosistemas?', a: 'Biólogo / Botánico', opts: ['Biólogo / Botánico', 'Astrónomo', 'Arquitecto', 'Notario'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional revisa la vista y receta gafas?', a: 'Oftalmólogo / Óptico', opts: ['Oftalmólogo / Óptico', 'Dentista', 'Traumatólogo', 'Cardiólogo'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional estudia las rocas, volcanes y terremotos?', a: 'Geólogo / Geóloga', opts: ['Geólogo / Geóloga', 'Veterinario', 'Chef', 'Bibliotecario'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional predice si va a llover o hacer sol?', a: 'Meteorólogo / Meteoróloga', opts: ['Meteorólogo / Meteoróloga', 'Arqueólogo', 'Mecánico', 'Sastre'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional excava para descubrir fósiles y restos antiguos?', a: 'Arqueólogo / Paleontólogo', opts: ['Arqueólogo / Paleontólogo', 'Electricista', 'Piloto', 'Cartero'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional prepara y dispensa medicamentos en la farmacia?', a: 'Farmacéutico / Farmacéutica', opts: ['Farmacéutico / Farmacéutica', 'Panadero', 'Carpintero', 'Fontanero'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional apaga incendios y rescata personas en emergencias?', a: 'Bombero / Bombera', opts: ['Bombero / Bombera', 'Arquitecto', 'Periodista', 'Cartero'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional diseña y construye circuitos eléctricos seguros?', a: 'Electricista', opts: ['Electricista', 'Jardinero', 'Peluquero', 'Librero'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional crea videojuegos y aplicaciones informáticas?', a: 'Programador / Programadora', opts: ['Programador / Programadora', 'Agricultor', 'Pescador', 'Albañil'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional cuida de la salud de los dientes y encías?', a: 'Dentista', opts: ['Dentista', 'Veterinario', 'Oculista', 'Fisioterapeuta'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional repara tuberías y grifos para no malgastar agua?', a: 'Fontanero / Fontanera', opts: ['Fontanero / Fontanera', 'Carpintero', 'Pintor', 'Sastre'] },
+      { sub: '🔬 Ciencias', q: '¿Qué profesional trabaja la madera para crear mesas y sillas?', a: 'Carpintero / Carpintera', opts: ['Carpintero / Carpintera', 'Mecánico', 'Panadero', 'Músico'] }
     ],
     universo: [
-      { q: '¿Cuál es el planeta más cercano al Sol?', a: 'Mercurio', opts: ['Mercurio', 'Marte', 'Venus', 'Júpiter'] },
-      { q: '¿Qué planeta es famoso por sus espectaculares anillos?', a: 'Saturno', opts: ['Saturno', 'Marte', 'Mercurio', 'Tierra'] },
-      { q: '¿Cómo se llama el satélite natural que gira alrededor de la Tierra?', a: 'La Luna', opts: ['La Luna', 'Fobos', 'Titán', 'Europa'] },
-      { q: '¿Cuál es el planeta más grande del Sistema Solar?', a: 'Júpiter', opts: ['Júpiter', 'Neptuno', 'Saturno', 'Urano'] },
-      { q: '¿Qué planeta conocemos como el "Planeta Rojo"?', a: 'Marte', opts: ['Marte', 'Venus', 'Mercurio', 'Júpiter'] },
-      { q: '¿Cómo se llama la galaxia donde está nuestro Sistema Solar?', a: 'Vía Láctea', opts: ['Vía Láctea', 'Andrómeda', 'Orión', 'Nebulosa'] },
-      { q: '¿Qué estrella nos da luz y calor cada día?', a: 'El Sol', opts: ['El Sol', 'Sirio', 'Polaris', 'Alfa Centauri'] },
-      { q: '¿Qué movimiento de la Tierra produce el día y la noche?', a: 'Rotación', opts: ['Rotación', 'Traslación', 'Gravedad', 'Eclipse'] },
-      { q: '¿Cuánto tarda la Tierra en dar una vuelta completa al Sol?', a: '365 días (1 año)', opts: ['365 días (1 año)', '24 horas', '30 días', '10 años'] },
-      { q: '¿Qué instrumento usamos desde la Tierra para observar estrellas y planetas?', a: 'Telescopio', opts: ['Telescopio', 'Microscopio', 'Brújula', 'Termómetro'] },
-      { q: '¿Quién viaja al espacio en cohetes y estaciones espaciales?', a: 'Astronauta', opts: ['Astronauta', 'Arqueólogo / Arqueóloga', 'Geólogo / Geóloga', 'Buzo'] },
-      { q: '¿Cuál es el planeta más alejado del Sol en el Sistema Solar?', a: 'Neptuno', opts: ['Neptuno', 'Urano', 'Saturno', 'Venus'] }
+      // --- MATEMÁTICAS (EL UNIVERSO) ---
+      { sub: '🧮 Matemáticas', q: 'En el Sistema Solar hay 8 planetas. Si 4 son rocosos, ¿cuántos son gaseosos?', a: '4 planetas', opts: ['4 planetas', '3 planetas', '5 planetas', '2 planetas'] },
+      { sub: '🧮 Matemáticas', q: 'Un cohete despega con 6 astronautas. Si salen 4 misiones iguales, ¿cuántos astronautas viajan?', a: '24 astronautas', opts: ['24 astronautas', '18 astronautas', '28 astronautas', '20 astronautas'] },
+      { sub: '🧮 Matemáticas', q: 'La Tierra tarda 24 horas en dar una vuelta sobre sí misma. ¿Cuántas horas son 2 días?', a: '48 horas', opts: ['48 horas', '36 horas', '44 horas', '50 horas'] },
+      { sub: '🧮 Matemáticas', q: 'Un astronauta observa 9 estrellas fugaces cada hora. ¿Cuántas verá en 7 horas?', a: '63 estrellas', opts: ['63 estrellas', '56 estrellas', '72 estrellas', '54 estrellas'] },
+      { sub: '🧮 Matemáticas', q: 'Un año en la Tierra tiene 365 días. ¿Cuántos días tienen 2 años normales?', a: '730 días', opts: ['730 días', '720 días', '740 días', '700 días'] },
+      { sub: '🧮 Matemáticas', q: '¿Qué cuerpo geométrico tiene la misma forma que un planeta o el Sol?', a: 'Esfera', opts: ['Esfera', 'Cubo', 'Pirámide', 'Cilindro'] },
+      { sub: '🧮 Matemáticas', q: 'Una nave espacial recorre 500 km por minuto. ¿Cuántos km recorre en 4 minutos?', a: '2.000 km', opts: ['2.000 km', '1.500 km', '2.500 km', '1.000 km'] },
+      { sub: '🧮 Matemáticas', q: 'Marte tiene 2 lunas y la Tierra tiene 1. ¿Cuántas lunas suman entre los dos?', a: '3 lunas', opts: ['3 lunas', '4 lunas', '2 lunas', '5 lunas'] },
+      { sub: '🧮 Matemáticas', q: 'En la Estación Espacial hay 42 paquetes de comida para 6 astronautas. ¿Cuántos tocan a cada uno?', a: '7 paquetes', opts: ['7 paquetes', '6 paquetes', '8 paquetes', '9 paquetes'] },
+      { sub: '🧮 Matemáticas', q: 'La cuenta atrás de un cohete empieza en 100 y baja de 10 en 10. ¿Qué número va después del 40?', a: '30', opts: ['30', '50', '20', '35'] },
+      { sub: '🧮 Matemáticas', q: 'Un telescopio cuesta 180 € y tenemos 120 €. ¿Cuánto dinero nos falta?', a: '60 €', opts: ['60 €', '50 €', '70 €', '40 €'] },
+      { sub: '🧮 Matemáticas', q: 'Si un astronauta duerme 8 horas al día, ¿cuántas horas está despierto?', a: '16 horas', opts: ['16 horas', '14 horas', '18 horas', '12 horas'] },
+      { sub: '🧮 Matemáticas', q: 'La Luna tarda unos 28 días en dar una vuelta a la Tierra. ¿Cuántas semanas son 28 días?', a: '4 semanas', opts: ['4 semanas', '3 semanas', '5 semanas', '2 semanas'] },
+      { sub: '🧮 Matemáticas', q: 'Un robot en Marte avanza 15 metros por la mañana y 25 metros por la tarde. ¿Cuánto avanzó?', a: '40 metros', opts: ['40 metros', '35 metros', '45 metros', '30 metros'] },
+      { sub: '🧮 Matemáticas', q: 'Si una constelación tiene 12 estrellas y otra tiene el triple, ¿cuántas tiene la segunda?', a: '36 estrellas', opts: ['36 estrellas', '24 estrellas', '30 estrellas', '48 estrellas'] },
+      { sub: '🧮 Matemáticas', q: 'Un traje espacial pesa 120 kg en la Tierra, pero en la Luna pesa 6 veces menos. ¿Cuánto pesa allí?', a: '20 kg', opts: ['20 kg', '30 kg', '15 kg', '25 kg'] },
+      { sub: '🧮 Matemáticas', q: 'En un observatorio entran 85 niños y 15 profes. ¿Cuántas personas hay en total?', a: '100 personas', opts: ['100 personas', '95 personas', '105 personas', '90 personas'] },
+
+      // --- LENGUA (EL UNIVERSO) ---
+      { sub: '📖 Lengua', q: '¿Cuál de estos planetas lleva tilde porque es palabra esdrújula?', a: 'Júpiter', opts: ['Júpiter', 'Marte', 'Saturno', 'Venus'] },
+      { sub: '📖 Lengua', q: '¿Qué palabra pertenece a la familia de "estrella"?', a: 'Estrellado', opts: ['Estrellado', 'Estrecho', 'Estreno', 'Estrado'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el antónimo de "oscuro" (como el espacio profundo)?', a: 'Luminoso / Claro', opts: ['Luminoso / Claro', 'Negro', 'Sombrío', 'Nocturno'] },
+      { sub: '📖 Lengua', q: 'En "El veloz cohete despega hacia Marte", ¿cuál es el verbo?', a: 'Despega', opts: ['Despega', 'Veloz', 'Cohete', 'Marte'] },
+      { sub: '📖 Lengua', q: '¿Cómo se escribe correctamente el vehículo que viaja al espacio?', a: 'Cohete', opts: ['Cohete', 'Coete', 'Cohoete', 'Kohete'] },
+      { sub: '📖 Lengua', q: '¿Cuántas sílabas tiene la palabra "as-tro-nau-ta"?', a: '4 sílabas', opts: ['4 sílabas', '3 sílabas', '5 sílabas', '6 sílabas'] },
+      { sub: '📖 Lengua', q: '¿Qué palabra es un sustantivo propio?', a: 'Saturno', opts: ['Saturno', 'Planeta', 'Estrella', 'Cometa'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el sinónimo de "gigante" (como el planeta Júpiter)?', a: 'Enorme', opts: ['Enorme', 'Diminuto', 'Pequeño', 'Ligero'] },
+      { sub: '📖 Lengua', q: '¿Qué palabra lleva "v" correctamente escrita?', a: 'Universo', opts: ['Universo', 'Uniberso', 'Grabedad', 'Órvita'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el diminutivo de "planeta"?', a: 'Planetita', opts: ['Planetita', 'Planetazo', 'Planetario', 'Planetoide'] },
+      { sub: '📖 Lengua', q: 'En "La brillante Luna ilumina la noche", ¿cuál es el adjetivo?', a: 'Brillante', opts: ['Brillante', 'Luna', 'Ilumina', 'Noche'] },
+      { sub: '📖 Lengua', q: '¿Qué palabra del espacio es aguda (sílaba tónica al final)?', a: 'Sol', opts: ['Sol', 'Órbita', 'Satélite', 'Galaxia'] },
+      { sub: '📖 Lengua', q: '¿Cuál de estas palabras lleva tilde por ser esdrújula?', a: 'Satélite', opts: ['Satélite', 'Galaxia', 'Cometa', 'Universo'] },
+      { sub: '📖 Lengua', q: '¿Qué palabra NO pertenece al campo semántico del Universo?', a: 'Submarino', opts: ['Submarino', 'Asteroide', 'Nebulosa', 'Constelación'] },
+      { sub: '📖 Lengua', q: '¿Cuál es el plural de "luz" (como la luz de las estrellas)?', a: 'Luces', opts: ['Luces', 'Luzes', 'Luzs', 'Lucés'] },
+      { sub: '📖 Lengua', q: '¿En qué tiempo verbal está "Viajaremos a Marte en el futuro"?', a: 'Futuro', opts: ['Futuro', 'Pasado', 'Presente', 'Imperativo'] },
+      { sub: '📖 Lengua', q: '¿Por qué "Tierra" se escribe con mayúscula cuando hablamos del planeta?', a: 'Porque es nombre propio', opts: ['Porque es nombre propio', 'Porque es un verbo', 'Porque es adjetivo', 'Porque es plural'] },
+
+      // --- CIENCIAS (EL UNIVERSO) ---
+      { sub: '🔬 Ciencias', q: '¿Cuál es el planeta más cercano al Sol?', a: 'Mercurio', opts: ['Mercurio', 'Venus', 'Marte', 'Tierra'] },
+      { sub: '🔬 Ciencias', q: '¿Qué planeta es famoso por sus grandes anillos de hielo y roca?', a: 'Saturno', opts: ['Saturno', 'Marte', 'Mercurio', 'Venus'] },
+      { sub: '🔬 Ciencias', q: '¿Cómo se llama el satélite natural de la Tierra?', a: 'La Luna', opts: ['La Luna', 'Fobos', 'Titán', 'Europa'] },
+      { sub: '🔬 Ciencias', q: '¿Cuál es el planeta más grande del Sistema Solar?', a: 'Júpiter', opts: ['Júpiter', 'Saturno', 'Neptuno', 'Urano'] },
+      { sub: '🔬 Ciencias', q: '¿Qué planeta es conocido como el "Planeta Rojo"?', a: 'Marte', opts: ['Marte', 'Venus', 'Júpiter', 'Mercurio'] },
+      { sub: '🔬 Ciencias', q: '¿Cómo se llama nuestra galaxia?', a: 'Vía Láctea', opts: ['Vía Láctea', 'Andrómeda', 'Orión', 'Pegaso'] },
+      { sub: '🔬 Ciencias', q: '¿Qué movimiento de la Tierra produce el día y la noche?', a: 'Rotación', opts: ['Rotación', 'Traslación', 'Gravedad', 'Eclipse'] },
+      { sub: '🔬 Ciencias', q: '¿Qué movimiento de la Tierra produce las 4 estaciones del año?', a: 'Traslación', opts: ['Traslación', 'Rotación', 'Órbita lunar', 'Marea'] },
+      { sub: '🔬 Ciencias', q: '¿Qué fuerza nos mantiene pegados al suelo y hace girar a los planetas?', a: 'La gravedad', opts: ['La gravedad', 'El viento', 'El magnetismo', 'La electricidad'] },
+      { sub: '🔬 Ciencias', q: '¿Qué ocurre cuando la Luna se interpone entre el Sol y la Tierra?', a: 'Un eclipse solar', opts: ['Un eclipse solar', 'Una lluvia de estrellas', 'Un arcoíris', 'Una aurora boreal'] },
+      { sub: '🔬 Ciencias', q: '¿Cuál es el planeta más alejado del Sol en el Sistema Solar?', a: 'Neptuno', opts: ['Neptuno', 'Urano', 'Saturno', 'Marte'] },
+      { sub: '🔬 Ciencias', q: '¿Qué cuerpo celeste tiene una cola brillante de gas y polvo al acercarse al Sol?', a: 'Un cometa', opts: ['Un cometa', 'Un satélite', 'Un planeta', 'Una galaxia'] },
+      { sub: '🔬 Ciencias', q: '¿Qué instrumento usamos para observar estrellas y planetas lejanos?', a: 'Telescopio', opts: ['Telescopio', 'Microscopio', 'Termómetro', 'Brújula'] },
+      { sub: '🔬 Ciencias', q: '¿Cuál es la estrella que nos da luz y calor cada día?', a: 'El Sol', opts: ['El Sol', 'La Luna', 'Sirio', 'Polaris'] },
+      { sub: '🔬 Ciencias', q: '¿Qué planeta es el más caliente del Sistema Solar por su densa atmósfera?', a: 'Venus', opts: ['Venus', 'Marte', 'Neptuno', 'Urano'] },
+      { sub: '🔬 Ciencias', q: '¿Cómo llamamos a un grupo de estrellas que forman figuras en el cielo?', a: 'Constelación', opts: ['Constelación', 'Asteroide', 'Meteorito', 'Cráter'] }
     ]
   };
 
-  let questionBank = JSON.parse(localStorage.getItem('skdx_questions') || 'null') || JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-  let usedQuestions = new Set();
+  let questionBank = JSON.parse(localStorage.getItem('skdx_questions_v2') || 'null') || JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+  let usedQuestions = new Set(JSON.parse(localStorage.getItem('skdx_used_q_v2') || '[]'));
 
   function saveQuestions() {
-    localStorage.setItem('skdx_questions', JSON.stringify(questionBank));
+    localStorage.setItem('skdx_questions_v2', JSON.stringify(questionBank));
     updateProfeCount();
+  }
+  function saveUsedQuestions() {
+    localStorage.setItem('skdx_used_q_v2', JSON.stringify([...usedQuestions]));
   }
 
   // =========================================================
@@ -877,8 +966,10 @@
     if (!avail.length) { usedQuestions.clear(); avail = list; }
     const qObj = avail[Math.floor(Math.random() * avail.length)];
     usedQuestions.add(qObj.q);
+    saveUsedQuestions();
 
-    document.getElementById('quiz-badge').textContent = poolCat === 'profesiones' ? '🧑‍🚒 SdA 2º Trim • Profesiones' : '🪐 SdA 3º Trim • El Universo';
+    const sdaLabel = poolCat === 'profesiones' ? '🧑‍🚒 Profesiones' : '🪐 El Universo';
+    document.getElementById('quiz-badge').textContent = `${sdaLabel} • ${qObj.sub || '📚 General'}`;
     document.getElementById('quiz-who').textContent = `Turno: ${p.emoji} Jugador ${p.idx + 1}`;
     document.getElementById('quiz-q').textContent = qObj.q;
     document.getElementById('quiz-feedback').textContent = '';
