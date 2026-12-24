@@ -35,14 +35,6 @@
     background: #070b1a;
   }
 
-  video#ar-cam {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; z-index: 1; opacity: 0; pointer-events: none;
-    transition: opacity 0.5s ease;
-    filter: saturate(1.15) contrast(1.05);
-  }
-  video#ar-cam.active { opacity: 0.72; }
-
   canvas#game { position: relative; z-index: 2; display: block; width: 100%; height: 100%; }
 
   /* ===== HOLOGRAPHIC 5D BOOT (100% ORIGINAL PROFEPERDIA) ===== */
@@ -102,9 +94,6 @@
                 radial-gradient(circle at 85% 80%, rgba(255,46,147,0.26), transparent 45%),
                 linear-gradient(135deg, rgba(9,13,31,0.92) 0%, rgba(25,16,58,0.9) 55%, rgba(10,22,44,0.92) 100%);
     transition: opacity 0.35s ease;
-  }
-  #menu-screen.ar-glass {
-    background: linear-gradient(135deg, rgba(9,13,31,0.52) 0%, rgba(25,16,58,0.48) 100%);
   }
   #menu-screen.hidden { opacity: 0; pointer-events: none; }
 
@@ -327,7 +316,6 @@
 </head>
 <body>
 <div id="game-shell">
-  <video id="ar-cam" autoplay playsinline muted></video>
   <canvas id="game"></canvas>
 
   <!-- HOLOGRAPHIC 5D BOOT (100% ORIGINAL PROFEPERDIA) -->
@@ -338,7 +326,7 @@
       <img src="./profeperdia_logo.jpg" alt="La Profe PerdIA" class="holo-logo-img">
     </div>
     <div class="boot-title">STARLIGHT KART</div>
-    <div class="boot-sub">La Profe PerdIA • Realidad Aumentada & SdA Profesiones / Universo</div>
+    <div class="boot-sub">La Profe PerdIA • SdA Profesiones & El Universo</div>
     <div class="boot-hint">✨ Haz clic o pulsa cualquier tecla para entrar ✨</div>
   </div>
 
@@ -352,7 +340,6 @@
         </div>
         <div class="top-pills">
           <span class="pill-btn" style="cursor:default;border-color:var(--gold);color:var(--gold);">🏁 Partidas: <strong id="cloud-plays">...</strong></span>
-          <button class="pill-btn" id="btn-ar">📸 Realidad Aumentada: OFF</button>
           <button class="pill-btn" id="btn-profe">👩‍🏫 Panel Profe</button>
           <button class="pill-btn" id="btn-sound">🔊 Música: ON</button>
         </div>
@@ -399,7 +386,6 @@
   <div id="hud">
     <div class="hud-center-bar">
       <div class="hud-pill">⏱️ <span id="hud-time">00:00.0</span></div>
-      <button class="hud-btn" id="btn-hud-ar">📸 AR: OFF</button>
       <button class="hud-btn" id="btn-menu-back">⏸ Menú</button>
     </div>
     <div id="hud-players"></div>
@@ -825,37 +811,6 @@
     });
   }
   renderMenu();
-
-  // Realidad Aumentada (AR) Live Camera Toggle (Menu + In-Game HUD)
-  let arStream = null;
-  const arVideo = document.getElementById('ar-cam');
-  async function toggleAR() {
-    const btnMenu = document.getElementById('btn-ar');
-    const btnHud = document.getElementById('btn-hud-ar');
-    if (arStream) {
-      arStream.getTracks().forEach(t => t.stop());
-      arStream = null;
-      arVideo.classList.remove('active');
-      menuEl.classList.remove('ar-glass');
-      btnMenu.textContent = '📸 Realidad Aumentada: OFF';
-      btnMenu.classList.remove('active');
-      btnHud.textContent = '📸 AR: OFF';
-    } else {
-      try {
-        arStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        arVideo.srcObject = arStream;
-        arVideo.classList.add('active');
-        menuEl.classList.add('ar-glass');
-        btnMenu.textContent = '📸 Realidad Aumentada: ON';
-        btnMenu.classList.add('active');
-        btnHud.textContent = '📸 AR: ON';
-      } catch {
-        alert('No se pudo activar la cámara. Comprueba los permisos del navegador para usar Realidad Aumentada.');
-      }
-    }
-  }
-  document.getElementById('btn-ar').onclick = toggleAR;
-  document.getElementById('btn-hud-ar').onclick = toggleAR;
 
   document.getElementById('btn-sound').onclick = (e) => {
     Audio.enabled = !Audio.enabled;
@@ -1410,7 +1365,7 @@
     else ctx.rotate(tilt * 0.14 + driftDir * 0.12);
 
     // 1. AR Holographic Ground Projection Ring (visible on AR racers or when AR camera is active)
-    if (isAR || arStream) {
+    if (isAR) {
       ctx.save();
       const pulse = 1 + Math.sin(now * 0.008) * 0.06;
       ctx.strokeStyle = isStar ? `hsl(${(now * 0.5) % 360},100%,65%)` : 'rgba(0, 245, 212, 0.65)';
@@ -1599,7 +1554,7 @@
 
     const tr = selectedTrack;
     const now = performance.now();
-    if (!arStream) {
+    if (true) {
       const skyG = ctx.createLinearGradient(0, 0, 0, vh * 0.56);
       skyG.addColorStop(0, tr.skyTop); skyG.addColorStop(1, tr.skyBot);
       ctx.fillStyle = skyG; ctx.fillRect(vx, 0, vw, vh);
@@ -1632,13 +1587,13 @@
     ctx.rotate(bankAngle);
     ctx.translate(-(vx + vw / 2), -vh / 2);
 
-    if (!arStream && (tr.rainbow || tr.id === 'universe' || tr.id === 'neon')) {
+    if (tr.rainbow || tr.id === 'universe' || tr.id === 'neon') {
       for (const s of starsBg) {
         ctx.fillStyle = `rgba(255,255,255,${0.4 + 0.6*Math.sin(now*0.003 + s.tw)})`;
         ctx.beginPath(); ctx.arc(vx + s.x * vw, s.y * vh, s.r, 0, Math.PI*2); ctx.fill();
       }
     }
-    if (!arStream && tr.id === 'universe') {
+    if (tr.id === 'universe') {
       // Big ringed planet in sky
       ctx.fillStyle = '#9b5de5'; ctx.beginPath(); ctx.arc(vx + vw*0.75, vh*0.2, 36, 0, Math.PI*2); ctx.fill();
       ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(vx + vw*0.75, vh*0.2, 62, 14, -0.25, 0, Math.PI*2); ctx.stroke();
@@ -1665,7 +1620,7 @@
       const x1 = seg.p1.screen.x, y1 = seg.p1.screen.y, w1 = seg.p1.screen.w;
       const x2 = seg.p2.screen.x, y2 = seg.p2.screen.y, w2 = seg.p2.screen.w;
 
-      if (!arStream && tr.grass1 !== 'transparent') { ctx.fillStyle = seg.colorIdx ? tr.grass1 : tr.grass2; ctx.fillRect(vx, y2, vw, y1 - y2); }
+      if (tr.grass1 !== 'transparent') { ctx.fillStyle = seg.colorIdx ? tr.grass1 : tr.grass2; ctx.fillRect(vx, y2, vw, y1 - y2); }
       drawPoly(x1 - w1*1.18, y1, x1 + w1*1.18, y1, x2 + w2*1.18, y2, x2 - w2*1.18, y2, seg.colorIdx ? tr.rumble1 : tr.rumble2);
 
       let rCol = seg.colorIdx ? tr.road1 : tr.road2;
