@@ -447,7 +447,7 @@
   <div id="countdown"></div>
   <div id="toast-banner">¡TURBO!</div>
 
-  <!-- QUIZ MODAL -->
+  <!-- QUIZ MODAL (RONDA CLASIFICATORIA 5 PREGUNTAS + BONUS EN CARRERA) -->
   <div id="quiz-modal">
     <div class="quiz-card">
       <div class="quiz-top">
@@ -455,10 +455,16 @@
         <span id="quiz-who" style="font-weight:800;color:var(--gold);font-size:17px;">Turno: J1</span>
         <button class="quiz-tts-btn" id="btn-quiz-tts">🔊 Escuchar</button>
       </div>
+      <div id="quiz-round-bar" style="display:none;background:rgba(0,0,0,0.34);border-radius:16px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1.5px solid rgba(0,245,212,0.35);">
+        <span id="quiz-round-step" style="font-weight:800;font-size:15px;color:var(--neon-cyan);">🏁 Clasificación: Pregunta 1 / 5</span>
+        <div id="quiz-stars" style="display:flex;gap:6px;font-size:20px;"></div>
+        <span id="quiz-round-goal" style="font-size:13px;font-weight:700;color:var(--gold);">Mínimo 3 aciertos para correr</span>
+      </div>
       <div class="quiz-visual" id="quiz-visual"></div>
       <div class="quiz-q" id="quiz-q">Pregunta...</div>
       <div class="quiz-opts" id="quiz-opts"></div>
       <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div id="quiz-actions" style="display:none;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:4px;"></div>
     </div>
   </div>
 
@@ -466,10 +472,24 @@
   <div id="profe-modal">
     <div class="profe-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="color:var(--gold);">👩‍🏫 Panel Profe • Banco Infantil & Primaria</h2>
+        <h2 style="color:var(--gold);">👩‍🏫 Panel Profe • Banco y Evaluación LOMLOE</h2>
         <button class="pill-btn" id="btn-profe-close">✕ Cerrar</button>
       </div>
-      <p style="font-size:13.5px;opacity:0.88;">Añade preguntas propias por <strong>nivel</strong> y <strong>materia</strong> (incluye campo opcional de emojis para ayudas visuales de Infantil).</p>
+
+      <!-- EVALUACIÓN & CRITERIOS LOMLOE -->
+      <div style="background:rgba(0,245,212,0.08);border:2px solid rgba(0,245,212,0.35);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-weight:800;color:var(--neon-cyan);font-size:15px;">📊 Criterios de Evaluación LOMLOE y Registro del Alumnado</div>
+        <input id="p-student" placeholder="Nombre del alumno/a o grupo actual (opcional, ej: 3ºA - Equipo Cohete)">
+        <div id="eval-summary" style="font-size:13px;line-height:1.45;max-height:110px;overflow-y:auto;background:rgba(0,0,0,0.3);padding:9px 11px;border-radius:11px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="pill-btn active" id="btn-eval-csv">📥 Exportar Criterios (CSV / Excel)</button>
+          <button class="pill-btn active-gold" id="btn-eval-html">📋 Exportar Rúbrica LOMLOE (Imprimible)</button>
+          <button class="pill-btn" id="btn-eval-clear" style="border-color:var(--neon-pink);color:#ff8fab;">🗑️ Limpiar Registro</button>
+        </div>
+      </div>
+
+      <!-- BANCO DE PREGUNTAS -->
+      <div style="font-weight:800;color:var(--gold);font-size:15px;margin-top:4px;">📚 Añadir Preguntas al Banco de Recursos</div>
       <div class="profe-row">
         <select id="p-lvl">
           <option value="infantil">🧸 Infantil (3-5 años)</option>
@@ -496,9 +516,10 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="pill-btn active" id="btn-profe-add">➕ Añadir Pregunta</button>
-        <button class="pill-btn" id="btn-profe-export">💾 Exportar JSON</button>
+        <button class="pill-btn" id="btn-profe-export">💾 Exportar Banco JSON</button>
         <label class="pill-btn" style="cursor:pointer;">📂 Importar JSON <input type="file" id="p-import" accept=".json" style="display:none;"></label>
         <label class="pill-btn" style="cursor:pointer;border-color:var(--gold);color:var(--gold);">🎵 Cargar tu MP3 <input type="file" id="p-mp3" accept="audio/*" style="display:none;"></label>
+        <button class="pill-btn" id="btn-reset-used">♻️ Reiniciar Usadas</button>
       </div>
       <div id="profe-count" style="font-size:13.5px;color:var(--mint);font-weight:700;"></div>
     </div>
@@ -872,35 +893,261 @@
     }
   };
 
-  let questionBank = JSON.parse(localStorage.getItem('sk3d_questions_v1') || 'null') || JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-  let usedQuestions = new Set(JSON.parse(localStorage.getItem('sk3d_used_v1') || '[]'));
-  function saveQuestions() { localStorage.setItem('sk3d_questions_v1', JSON.stringify(questionBank)); updateProfeCount(); }
-  function saveUsedQuestions() { localStorage.setItem('sk3d_used_v1', JSON.stringify([...usedQuestions])); }
+  // Expanded Resource Bank (adds +120 non-repeating questions across all levels & subjects -> 260+ total!)
+  const EXTRA_QUESTIONS = {
+    infantil: {
+      mates: [
+        { vis: '🍓 🍓 🍓 + 🍓 🍓', q: '¿Cuántas fresas hay en total?', a: '5 🍓', opts: ['5 🍓', '3 🍓', '7 🍓'] },
+        { vis: '🚗 🚗 🚗 🚗 🚗 🚗 🚗', q: 'Cuenta los coches. ¿Cuántos hay?', a: '7 🚗', opts: ['7 🚗', '5 🚗', '4 🚗'] },
+        { vis: '🟡 🟢 🟡 🟢 ❓', q: '¿Qué color sigue ahora?', a: '🟡 Amarillo', opts: ['🟡 Amarillo', '🔵 Azul', '🔴 Rojo'] },
+        { vis: '⬜  🔺  ⚪', q: '¿Cuál tiene 4 lados iguales (CUADRADO)?', a: '⬜ Cuadrado', opts: ['⬜ Cuadrado', '⚪ Círculo', '🔺 Triángulo'] },
+        { vis: '🍪 🍪 🍪 🍪 - 🍪', q: 'Si te comes 1 galleta de 4, ¿cuántas quedan?', a: '3 🍪', opts: ['3 🍪', '4 🍪', '1 🍪'] },
+        { vis: '🦒   🐜', q: '¿Qué animal es MÁS ALTO?', a: '🦒 Jirafa', opts: ['🦒 Jirafa', '🐜 Hormiga'] },
+      ],
+      lengua: [
+        { vis: '🐢  T - O - R - T - U - G - A', q: '¿Con qué letra empieza TORTUGA?', a: 'T', opts: ['T', 'A', 'S'] },
+        { vis: '🦋  M - A - R - I - P - O - S - A', q: '¿Con qué letra empieza MARIPOSA?', a: 'M', opts: ['M', 'P', 'L'] },
+        { vis: '🦁  LEÓN  ↔  ❓', q: '¿Qué palabra rima con LEÓN?', a: '🐭 RATÓN', opts: ['🐭 RATÓN', '☀️ SOL', '🌳 ÁRBOL'] },
+        { vis: '🔥 CALIENTE ↔ ❓', q: 'Lo contrario de CALIENTE es...', a: '❄️ FRÍO', opts: ['❄️ FRÍO', '☀️ SOL', '🌶️ PICANTE'] },
+        { vis: '🏠  C - A - S - A', q: '¿Qué palabra rima con CASA?', a: '☕ TAZA', opts: ['☕ TAZA', '🐶 PERRO', '🌙 LUNA'] },
+      ],
+      ciencias: [
+        { vis: '🦅  🐟  🐢', q: '¿Qué animal puede VOLAR por el cielo?', a: '🦅 Águila', opts: ['🦅 Águila', '🐟 Pez', '🐢 Tortuga'] },
+        { vis: '🌸 🐝 ☀️', q: '¿En qué estación salen muchas flores?', a: '🌸 Primavera', opts: ['🌸 Primavera', '❄️ Invierno'] },
+        { vis: '👃 👅 ✋', q: '¿Con qué parte del cuerpo OLEMOS una flor?', a: '👃 Nariz', opts: ['👃 Nariz', '✋ Mano', '👂 Oreja'] },
+        { vis: '🐝 🍯', q: '¿Qué insecto fabrica la MIEL?', a: '🐝 Abeja', opts: ['🐝 Abeja', '🕷️ Araña', '🐜 Hormiga'] },
+        { vis: '♻️ 🧴 📄', q: '¿Dónde tiramos las botellas de plástico para reciclar?', a: '🟡 Contenedor amarillo', opts: ['🟡 Contenedor amarillo', '🌳 Al suelo', '🌊 Al mar'] },
+      ],
+      ingles: [
+        { vis: '🟡', q: 'What colour is the sun? (AMARILLO)', a: '🟡 YELLOW', opts: ['🟡 YELLOW', '🔵 BLUE', '⚫ BLACK'], lang: 'en-US' },
+        { vis: '🟢', q: 'What colour is a frog? (VERDE)', a: '🟢 GREEN', opts: ['🟢 GREEN', '🔴 RED', '⚪ WHITE'], lang: 'en-US' },
+        { vis: '🐟', q: 'What animal swims in the water?', a: '🐟 FISH', opts: ['🐟 FISH', '🐶 DOG', '🐦 BIRD'], lang: 'en-US' },
+        { vis: '🍌', q: 'What yellow fruit is this?', a: '🍌 BANANA', opts: ['🍌 BANANA', '🍎 APPLE', '🍇 GRAPES'], lang: 'en-US' },
+        { vis: '5️⃣', q: 'What number is 5 in English?', a: '5️⃣ FIVE', opts: ['5️⃣ FIVE', '2️⃣ TWO', '4️⃣ FOUR'], lang: 'en-US' },
+        { vis: '🚗', q: 'What vehicle is this?', a: '🚗 CAR', opts: ['🚗 CAR', '✈️ PLANE', '⛵ BOAT'], lang: 'en-US' },
+      ],
+      profesiones: [
+        { vis: '👮 🚨 🚦', q: '¿Quién ayuda a cuidar la ciudad y el tráfico?', a: '👮 Policía', opts: ['👮 Policía', '🧑‍🍳 Cocinero', '🎸 Músico'] },
+        { vis: '✈️ ☁️', q: '¿Quién conduce los aviones en el cielo?', a: '👩‍✈️ Piloto', opts: ['👩‍✈️ Piloto', '🧑‍🌾 Granjero', '🦷 Dentista'] },
+        { vis: '🎨 🖌️ 🖼️', q: '¿Quién pinta cuadros de colores?', a: '🧑‍🎨 Pintor/a', opts: ['🧑‍🎨 Pintor/a', '🧑‍🚒 Bombero', '👩‍⚕️ Médica'] },
+        { vis: '🎸 🎹 🎵', q: '¿Quién toca instrumentos y hace canciones?', a: '🧑‍🎤 Músico/a', opts: ['🧑‍🎤 Músico/a', '🔧 Mecánico', '📬 Cartero'] },
+      ],
+      universo: [
+        { vis: '⭐ ✨ 🌌', q: '¿Qué brillan chiquititas en el cielo de noche?', a: '⭐ Estrellas', opts: ['⭐ Estrellas', '🚗 Coches', '🌳 Árboles'] },
+        { vis: '🧑‍🚀 🌕', q: '¿Quién viaja al espacio con traje especial?', a: '🧑‍🚀 Astronauta', opts: ['🧑‍🚀 Astronauta', '🧑‍🍳 Panadero', '🚒 Bombero'] },
+        { vis: '☄️ 💫', q: '¿Qué roca brillante cruza el cielo con cola?', a: '☄️ Cometa', opts: ['☄️ Cometa', '🚲 Bici', '🎈 Globo'] },
+        { vis: '🌈 ☀️ 🌧️', q: '¿Qué sale de colores cuando llueve y hace sol?', a: '🌈 Arcoíris', opts: ['🌈 Arcoíris', '🌙 Luna', '❄️ Nieve'] },
+      ]
+    },
+    p12: {
+      mates: [
+        { vis: '🍎 9 + 8 = ❓', q: '¿Cuánto es 9 + 8?', a: '17', opts: ['17', '16', '18', '15'] },
+        { vis: '⭐ 20 - 7 = ❓', q: '¿Cuánto es 20 menos 7?', a: '13', opts: ['13', '12', '14', '11'] },
+        { vis: '🎲 3 x 5 = ❓', q: '¿Cuánto es 3 veces 5 (3 x 5)?', a: '15', opts: ['15', '12', '18', '10'] },
+        { vis: '🔢 2, 4, 6, 8, ❓', q: '¿Qué número par sigue después del 8?', a: '10', opts: ['10', '9', '11', '12'] },
+        { vis: '📐', q: '¿Cuántos lados tiene un rectángulo?', a: '4 lados', opts: ['4 lados', '3 lados', '5 lados', '6 lados'] },
+        { vis: '📅', q: '¿Cuántos días tiene una semana?', a: '7 días', opts: ['7 días', '5 días', '10 días', '12 días'] },
+      ],
+      lengua: [
+        { q: '¿Cuántas sílabas tiene la palabra "CA-MI-SE-TA"?', a: '4 sílabas', opts: ['4 sílabas', '3 sílabas', '5 sílabas', '2 sílabas'] },
+        { q: '¿Cuál es el antónimo (contrario) de ALTO?', a: 'Bajo', opts: ['Bajo', 'Grande', 'Largo', 'Fuerte'] },
+        { q: '¿Qué palabra está bien escrita con "r" o "rr"?', a: 'Perro', opts: ['Perro', 'Pero (animal)', 'Perrro', 'Péro'] },
+        { q: '¿Cuál de estas palabras es un VERBO (una acción)?', a: 'Saltar', opts: ['Saltar', 'Mesa', 'Bonito', 'Azul'] },
+        { q: '¿Cuál es el femenino de "león"?', a: 'Leona', opts: ['Leona', 'Leonesa', 'Leonaa', 'Leóna'] },
+      ],
+      ciencias: [
+        { q: '¿Qué animales comen tanto plantas como carne?', a: 'Omnívoros', opts: ['Omnívoros', 'Herbívoros', 'Carnívoros', 'Insectos'] },
+        { q: '¿Cuántos sentidos tenemos los seres humanos?', a: '5 sentidos', opts: ['5 sentidos', '3 sentidos', '7 sentidos', '4 sentidos'] },
+        { q: '¿Qué estación del año tiene los días más largos y calurosos?', a: 'Verano', opts: ['Verano', 'Invierno', 'Otoño', 'Primavera'] },
+        { q: '¿Por qué órgano respiramos el aire?', a: 'Los pulmones', opts: ['Los pulmones', 'El estómago', 'Los riñones', 'Los huesos'] },
+        { q: '¿Cuál de estos animales es un REPTIL?', a: '🐢 Tortuga', opts: ['🐢 Tortuga', '🐸 Rana', '🐶 Perro', '🐦 Gorrión'] },
+      ],
+      ingles: [
+        { vis: '🔟', q: 'How do you write 10 in English?', a: 'TEN', opts: ['TEN', 'TWO', 'TWELVE', 'SIX'], lang: 'en-US' },
+        { vis: '🌧️', q: 'What is the weather like when water falls from the sky?', a: 'RAINY', opts: ['RAINY', 'SUNNY', 'HOT', 'DRY'], lang: 'en-US' },
+        { vis: '🏠', q: 'Where do you sleep at night?', a: 'BEDROOM', opts: ['BEDROOM', 'KITCHEN', 'GARDEN', 'GARAGE'], lang: 'en-US' },
+        { vis: '👀', q: 'What part of your face do you use to SEE?', a: 'EYES', opts: ['EYES', 'EARS', 'NOSE', 'MOUTH'], lang: 'en-US' },
+        { vis: '👋', q: 'How do you say "Gracias" in English?', a: 'Thank you', opts: ['Thank you', 'Hello', 'Sorry', 'Please'], lang: 'en-US' },
+      ],
+      profesiones: [
+        { q: '¿Quién diseña los planos de casas y edificios?', a: 'Arquitecto/a', opts: ['Arquitecto/a', 'Panadero/a', 'Jardinero/a', 'Cartero/a'] },
+        { q: '¿Quién cuida y corta el pelo en la peluquería?', a: 'Peluquero/a', opts: ['Peluquero/a', 'Electricista', 'Astronauta', 'Veterinario/a'] },
+        { q: '¿Quién escribe noticias en periódicos o televisión?', a: 'Periodista', opts: ['Periodista', 'Fontanero/a', 'Albañil', 'Pescador/a'] },
+        { q: '¿Quién trabaja la madera para hacer mesas y puertas?', a: 'Carpintero/a', opts: ['Carpintero/a', 'Mecánico/a', 'Dentista', 'Músico/a'] },
+      ],
+      universo: [
+        { q: '¿Qué planeta tiene grandes anillos brillantes a su alrededor?', a: 'Saturno', opts: ['Saturno', 'Marte', 'Mercurio', 'Venus'] },
+        { q: '¿Cuántas horas tarda la Tierra en dar una vuelta sobre sí misma?', a: '24 horas (1 día)', opts: ['24 horas (1 día)', '12 horas', '7 días', '100 horas'] },
+        { q: '¿Qué estrella está en el centro del Sistema Solar?', a: 'El Sol', opts: ['El Sol', 'La Luna', 'Júpiter', 'Polaris'] },
+        { q: '¿Qué forma geométrica tienen los planetas?', a: 'Esfera', opts: ['Esfera', 'Cubo', 'Pirámide', 'Cilindro'] },
+      ]
+    },
+    p34: {
+      mates: [
+        { q: '¿Cuánto es 8 x 9?', a: '72', opts: ['72', '64', '81', '68'] },
+        { q: 'Si una caja tiene 25 lápices, ¿cuántos lápices hay en 4 cajas?', a: '100 lápices', opts: ['100 lápices', '90 lápices', '125 lápices', '80 lápices'] },
+        { q: '¿Cuántos metros hay en 3 kilómetros?', a: '3.000 metros', opts: ['3.000 metros', '300 metros', '30 metros', '30.000 metros'] },
+        { q: '¿Qué fracción representa la mitad de una pizza?', a: '1/2', opts: ['1/2', '1/4', '2/3', '3/4'] },
+        { q: '¿Cuánto es 640 dividido entre 8?', a: '80', opts: ['80', '70', '90', '60'] },
+        { q: '¿Cuántos minutos son 2 horas y cuarto?', a: '135 minutos', opts: ['135 minutos', '120 minutos', '145 minutos', '115 minutos'] },
+      ],
+      lengua: [
+        { q: '¿Cuál de estas palabras es AGUDA con tilde?', a: 'Camión', opts: ['Camión', 'Árbol', 'Música', 'Mesa'] },
+        { q: '¿Qué palabra pertenece a la familia léxica de "mar"?', a: 'Marinero', opts: ['Marinero', 'Martillo', 'Mariposa', 'Martes'] },
+        { q: 'En "Los alumnos leyeron un cuento", ¿cuál es el sujeto?', a: 'Los alumnos', opts: ['Los alumnos', 'Leyeron', 'Un cuento', 'Leyeron un cuento'] },
+        { q: '¿Cuál es el sinónimo de "veloz"?', a: 'Rápido', opts: ['Rápido', 'Lento', 'Pesado', 'Tranquilo'] },
+        { q: '¿Qué palabra está escrita correctamente con "b"?', a: 'Hablar', opts: ['Hablar', 'Havlar', 'Avlar', 'Hablár'] },
+      ],
+      ciencias: [
+        { q: '¿Cuál es el río más largo de la península ibérica?', a: 'El Tajo', opts: ['El Tajo', 'El Guadalquivir', 'El Miño', 'El Segura'] },
+        { q: '¿Qué tipo de roca sale fundida de un volcán en erupción?', a: 'Lava / Magma', opts: ['Lava / Magma', 'Granito', 'Mármol', 'Caliza'] },
+        { q: '¿Qué parte del cuerpo une los músculos con los huesos?', a: 'Los tendones', opts: ['Los tendones', 'Las venas', 'Los nervios', 'Las uñas'] },
+        { q: '¿Cuál de estos animales es un ANFIBIO?', a: '🐸 Rana', opts: ['🐸 Rana', '🦎 Lagartija', '🐟 Trucha', '🦇 Murciélago'] },
+        { q: '¿Cómo se llama el paso del agua de vapor a gotas formando nubes?', a: 'Condensación', opts: ['Condensación', 'Evaporación', 'Fusión', 'Filtración'] },
+      ],
+      ingles: [
+        { q: 'Complete: "They ___ from Spain."', a: 'are', opts: ['are', 'is', 'am', 'be'], lang: 'en-US' },
+        { q: 'What is the plural of "CHILD"?', a: 'Children', opts: ['Children', 'Childs', 'Childes', 'Childrens'], lang: 'en-US' },
+        { q: 'How do you say "invierno" in English?', a: 'Winter', opts: ['Winter', 'Summer', 'Autumn', 'Spring'], lang: 'en-US' },
+        { q: 'Complete: "He ___ like broccoli."', a: "doesn't", opts: ["doesn't", "don't", "isn't", "aren't"], lang: 'en-US' },
+        { q: 'What is the opposite of "CHEAP"?', a: 'Expensive', opts: ['Expensive', 'Small', 'Clean', 'Easy'], lang: 'en-US' },
+      ],
+      profesiones: [
+        { q: '¿Qué profesional revisa la vista y gradúa gafas?', a: 'Oftalmólogo / Óptico', opts: ['Oftalmólogo / Óptico', 'Traumatólogo', 'Cardiólogo', 'Dentista'] },
+        { q: '¿Qué profesional prepara y dispensa medicamentos en la farmacia?', a: 'Farmacéutico/a', opts: ['Farmacéutico/a', 'Biólogo/a', 'Químico textil', 'Veterinario/a'] },
+        { q: '¿Qué profesional estudia las plantas y los ecosistemas?', a: 'Biólogo / Botánico', opts: ['Biólogo / Botánico', 'Astrónomo', 'Notario', 'Arquitecto'] },
+        { q: '¿Qué profesional diseña y repara instalaciones eléctricas seguras?', a: 'Electricista', opts: ['Electricista', 'Fontanero', 'Carpintero', 'Librero'] },
+      ],
+      universo: [
+        { q: '¿Cuántos días tarda la Tierra en dar una vuelta completa al Sol?', a: '365 días (1 año)', opts: ['365 días (1 año)', '28 días', '24 horas', '100 días'] },
+        { q: '¿Cómo llamamos a un grupo de estrellas que forman figuras en el cielo?', a: 'Constelación', opts: ['Constelación', 'Asteroide', 'Cráter', 'Eclipse'] },
+        { q: '¿Qué cuerpo celeste tiene una cola brillante de gas y hielo al acercarse al Sol?', a: 'Un cometa', opts: ['Un cometa', 'Un satélite', 'Un planeta', 'Una galaxia'] },
+        { q: '¿Cuál es el segundo planeta más grande del Sistema Solar?', a: 'Saturno', opts: ['Saturno', 'Marte', 'Tierra', 'Neptuno'] },
+      ]
+    },
+    p56: {
+      mates: [
+        { q: '¿Cuánto es el 10% de 450?', a: '45', opts: ['45', '4,5', '90', '50'] },
+        { q: '¿Cuál es el mínimo común múltiplo (mcm) de 4 y 6?', a: '12', opts: ['12', '24', '6', '8'] },
+        { q: '¿Cuántos grados suman los tres ángulos interiores de cualquier triángulo?', a: '180°', opts: ['180°', '90°', '360°', '270°'] },
+        { q: '¿Cuál es el resultado de 1,5 + 2,75?', a: '4,25', opts: ['4,25', '3,80', '4,15', '4,35'] },
+        { q: '¿Cuánto es la raíz cuadrada de 81 (√81)?', a: '9', opts: ['9', '8', '7', '11'] },
+        { q: 'Un triángulo con sus 3 lados iguales se llama...', a: 'Equilátero', opts: ['Equilátero', 'Isósceles', 'Escaleno', 'Rectángulo'] },
+      ],
+      lengua: [
+        { q: '¿Qué clase de palabra es "rápidamente"?', a: 'Adverbio de modo', opts: ['Adverbio de modo', 'Adjetivo', 'Sustantivo', 'Preposición'] },
+        { q: '¿Cuál de estas palabras lleva tilde diacrítica por ser pronombre personal?', a: 'Él', opts: ['Él', 'El (artículo)', 'Sol', 'Fue'] },
+        { q: '¿Qué figura literaria exagera la realidad (ej: "te llamé mil veces")?', a: 'Hipérbole', opts: ['Hipérbole', 'Metáfora', 'Aliteración', 'Símil'] },
+        { q: 'En "El equipo ganó el torneo", ¿qué función cumple "el torneo"?', a: 'Complemento Directo', opts: ['Complemento Directo', 'Sujeto', 'Atributo', 'CC de lugar'] },
+        { q: '¿Cuál es el participio irregular del verbo "escribir"?', a: 'Escrito', opts: ['Escrito', 'Escribido', 'Escribiendo', 'Escribiera'] },
+      ],
+      ciencias: [
+        { q: '¿Qué tipo de energía posee un cuerpo por estar en movimiento?', a: 'Energía cinética', opts: ['Energía cinética', 'Energía química', 'Energía luminosa', 'Energía térmica'] },
+        { q: '¿En qué aparato humano ocurre el intercambio de oxígeno en los alvéolos?', a: 'Aparato respiratorio', opts: ['Aparato respiratorio', 'Aparato digestivo', 'Aparato excretor', 'Aparato locomotor'] },
+        { q: '¿Qué capa de la atmósfera nos protege de los rayos ultravioleta?', a: 'Capa de ozono', opts: ['Capa de ozono', 'Litosfera', 'Hidrosfera', 'Núcleo'] },
+        { q: '¿Qué reino de los seres vivos incluye a las setas y levaduras?', a: 'Reino de los hongos (Fungi)', opts: ['Reino de los hongos (Fungi)', 'Reino vegetal', 'Reino animal', 'Reino protista'] },
+        { q: '¿Cuál es la fórmula química del agua?', a: 'H₂O', opts: ['H₂O', 'CO₂', 'O₂', 'NaCl'] },
+      ],
+      ingles: [
+        { q: 'Choose the past simple of "SEE": "I ___ a shooting star."', a: 'saw', opts: ['saw', 'seed', 'seen', 'seeing'], lang: 'en-US' },
+        { q: 'Complete the superlative: "Mount Everest is the ___ mountain."', a: 'highest', opts: ['highest', 'higher', 'most high', 'high'], lang: 'en-US' },
+        { q: 'Choose the right modal: "You ___ wear a helmet on a kart."', a: 'must', opts: ['must', 'did', 'were', 'has'], lang: 'en-US' },
+        { q: 'What is the opposite of "SUCCESS"?', a: 'Failure', opts: ['Failure', 'Victory', 'Power', 'Future'], lang: 'en-US' },
+        { q: 'Complete: "If it rains, we ___ stay at home."', a: 'will', opts: ['will', 'would', 'did', 'were'], lang: 'en-US' },
+      ],
+      profesiones: [
+        { q: '¿Qué profesional analiza datos económicos y asesora sobre presupuestos?', a: 'Economista', opts: ['Economista', 'Geólogo/a', 'Arqueólogo/a', 'Biólogo/a'] },
+        { q: '¿Qué rama de la ingeniería diseña puentes, carreteras y presas?', a: 'Ingeniería civil', opts: ['Ingeniería civil', 'Ingeniería acústica', 'Botánica', 'Odontología'] },
+        { q: '¿Qué profesional estudia el pasado humano mediante documentos y fuentes?', a: 'Historiador/a', opts: ['Historiador/a', 'Meteorólogo/a', 'Químico/a', 'Farmacéutico/a'] },
+        { q: '¿Qué sector económico engloba I+D, ciencia y alta tecnología?', a: 'Sector cuaternario', opts: ['Sector cuaternario', 'Sector primario', 'Sector agrícola', 'Sector ganadero'] },
+      ],
+      universo: [
+        { q: '¿Cómo se llama la galaxia espiral gigante más cercana a la Vía Láctea?', a: 'Andrómeda', opts: ['Andrómeda', 'Orión', 'Casiopea', 'Centauro'] },
+        { q: '¿Qué planeta gira "tumbado" casi de lado sobre su órbita?', a: 'Urano', opts: ['Urano', 'Marte', 'Mercurio', 'Venus'] },
+        { q: '¿Cómo se llaman las lunas más grandes de Júpiter descubiertas por Galileo?', a: 'Ío, Europa, Ganímedes y Calisto', opts: ['Ío, Europa, Ganímedes y Calisto', 'Fobos y Deimos', 'Titán y Encélado', 'Tritón y Caronte'] },
+        { q: '¿Qué unidad astronómica mide la distancia que recorre la luz en un año?', a: 'Año luz', opts: ['Año luz', 'Kilómetro solar', 'Milla lunar', 'Decibelio'] },
+      ]
+    }
+  };
+
+  // Merge EXTRA_QUESTIONS into DEFAULT_QUESTIONS
+  Object.keys(EXTRA_QUESTIONS).forEach(lvl => {
+    Object.keys(EXTRA_QUESTIONS[lvl]).forEach(sub => {
+      DEFAULT_QUESTIONS[lvl][sub] = [...DEFAULT_QUESTIONS[lvl][sub], ...EXTRA_QUESTIONS[lvl][sub]];
+    });
+  });
+
+  // Official LOMLOE Evaluation Criteria Mapping (for Teacher Export CSV & Printable Rubric!)
+  const EVAL_CRITERIA = {
+    infantil: {
+      mates:       { code: 'EI.A2.CE2.1', desc: 'Identificar cantidades, seriaciones y formas geométricas básicas en situaciones lúdicas.', comp: 'STEM, CPSAA' },
+      lengua:      { code: 'EI.A3.CE3.1', desc: 'Reconocer vocales, sonidos iniciales, rimas y vocabulario cotidiano con apoyo visual.', comp: 'CCL, CCEC' },
+      ciencias:    { code: 'EI.A2.CE1.2', desc: 'Observar y reconocer elementos del entorno natural, animales, estaciones y hábitos saludables.', comp: 'STEM, CC' },
+      ingles:      { code: 'EI.A3.CE2.4', desc: 'Comprender vocabulario básico en lengua extranjera (colores, animales, números) con apoyo oral y visual.', comp: 'CP, CCL' },
+      profesiones: { code: 'EI.A2.CE3.2', desc: 'Identificar oficios y servicios cercanos de la comunidad valorando su utilidad.', comp: 'CC, CPSAA' },
+      universo:    { code: 'EI.A2.CE1.1', desc: 'Mostrar curiosidad por el cielo, el Sol, la Luna, los planetas y los viajes espaciales.', comp: 'STEM, CD' },
+      mixto:       { code: 'EI.GLOBAL',   desc: 'Competencia global en áreas de Descubrimiento del Entorno y Comunicación.', comp: 'CCL, STEM, CP, CC' }
+    },
+    p12: {
+      mates:       { code: 'MAT.1.CE1.1', desc: 'Resolver sumas, restas, iniciación a la multiplicación y reconocimiento de figuras planas.', comp: 'STEM, CD' },
+      lengua:      { code: 'LCL.1.CE4.1', desc: 'Segmentar sílabas, aplicar ortografía básica, sinónimos/antónimos y concordancia.', comp: 'CCL, CPSAA' },
+      ciencias:    { code: 'CMN.1.CE2.1', desc: 'Clasificar seres vivos, partes de la planta, cuerpo humano y estados del agua.', comp: 'STEM, CC' },
+      ingles:      { code: 'LEX.1.CE1.1', desc: 'Comprender palabras y expresiones cotidianas sencillas en inglés (números, colores, escuela).', comp: 'CP, CCL' },
+      profesiones: { code: 'CMN.1.CE5.1', desc: 'Reconocer profesiones del entorno, sus herramientas y su papel en la sociedad (SdA).', comp: 'CC, CE' },
+      universo:    { code: 'CMN.1.CE3.1', desc: 'Identificar la Tierra, la Luna, el Sol y los planetas del Sistema Solar (SdA).', comp: 'STEM, CD' },
+      mixto:       { code: 'PRI1.GLOBAL', desc: 'Evaluación competencial interdisciplinar de 1º-2º de Primaria.', comp: 'CCL, STEM, CP, CC' }
+    },
+    p34: {
+      mates:       { code: 'MAT.2.CE2.1', desc: 'Aplicar tablas de multiplicar, divisiones exactas, medidas, tiempo, ángulos y fracciones básicas.', comp: 'STEM, CE' },
+      lengua:      { code: 'LCL.2.CE9.1', desc: 'Identificar categorías gramaticales (sujeto, verbo, adjetivo), acentuación y familias léxicas.', comp: 'CCL, CPSAA' },
+      ciencias:    { code: 'CMN.2.CE2.2', desc: 'Explicar la fotosíntesis, el ciclo del agua, vertebrados/invertebrados y sistemas del cuerpo.', comp: 'STEM, CC' },
+      ingles:      { code: 'LEX.2.CE2.1', desc: 'Aplicar estructuras gramaticales básicas (to be, have got, present simple) y vocabulario.', comp: 'CP, CCL' },
+      profesiones: { code: 'CMN.2.CE5.2', desc: 'Clasificar profesiones según los sectores económicos (primario, secundario y terciario) (SdA).', comp: 'CC, CE' },
+      universo:    { code: 'CMN.2.CE3.2', desc: 'Describir movimientos de rotación y traslación, constelaciones y la Vía Láctea (SdA).', comp: 'STEM, CD' },
+      mixto:       { code: 'PRI2.GLOBAL', desc: 'Evaluación competencial interdisciplinar de 3º-4º de Primaria.', comp: 'CCL, STEM, CP, CC' }
+    },
+    p56: {
+      mates:       { code: 'MAT.3.CE3.1', desc: 'Calcular porcentajes, fracciones, áreas, potencias, MCD/mcm y jerarquía de operaciones.', comp: 'STEM, CD' },
+      lengua:      { code: 'LCL.3.CE9.2', desc: 'Analizar funciones sintácticas (CD), recursos literarios, hiatos y reglas generales de acentuación.', comp: 'CCL, CCEC' },
+      ciencias:    { code: 'CMN.3.CE2.3', desc: 'Describir la célula, energías renovables, fuerzas físicas, ecosistemas y aparatos del cuerpo.', comp: 'STEM, CC' },
+      ingles:      { code: 'LEX.3.CE3.1', desc: 'Utilizar tiempos verbales (past simple, future, present perfect) y comparativos/superlativos.', comp: 'CP, CCL' },
+      profesiones: { code: 'CMN.3.CE5.3', desc: 'Analizar sectores productivos, innovación tecnológica y profesiones STEM/sociales (SdA).', comp: 'CC, CE, CD' },
+      universo:    { code: 'CMN.3.CE3.3', desc: 'Explicar eclipses, gravedad orbital, características planetarias y magnitudes astronómicas (SdA).', comp: 'STEM, CD' },
+      mixto:       { code: 'PRI3.GLOBAL', desc: 'Evaluación competencial interdisciplinar de 5º-6º de Primaria.', comp: 'CCL, STEM, CP, CC' }
+    }
+  };
+
+  let questionBank = JSON.parse(localStorage.getItem('sk3d_questions_v2') || 'null') || JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+  let usedQuestions = new Set(JSON.parse(localStorage.getItem('sk3d_used_v2') || '[]'));
+  let evalLog = JSON.parse(localStorage.getItem('sk3d_eval_log_v1') || '[]');
+  function saveQuestions() { localStorage.setItem('sk3d_questions_v2', JSON.stringify(questionBank)); updateProfeCount(); }
+  function saveUsedQuestions() { localStorage.setItem('sk3d_used_v2', JSON.stringify([...usedQuestions])); }
+  function saveEvalLog() { localStorage.setItem('sk3d_eval_log_v1', JSON.stringify(evalLog)); updateEvalSummary(); }
 
   // =========================================================
-  // 3. 10 AR RACERS & 5 3D TRACKS
+  // 3. 10 AR RACERS & 5 3D TRACKS (REAL 3D CHARACTERS!)
   // =========================================================
   const RACERS = [
-    { id: 'profe',  name: 'Profe PerdIA',   emoji: '👩‍🔬', img: './profeperdia_logo.jpg', tag: 'Holograma AR 5D', color: '#00f5d4', accent: '#ff2e93', ar: true,  speed: 90, accel: 92, drift: 94 },
-    { id: 'astro',  name: 'Astro Leo',      emoji: '🧑‍🚀', tag: 'Piloto Espacial AR', color: '#3a86ff', accent: '#00f5d4', ar: true,  speed: 92, accel: 86, drift: 88 },
-    { id: 'brasa',  name: 'Capitana Brasa', emoji: '🧑‍🚒', tag: 'Bombera Turbo',      color: '#ff4554', accent: '#ffd43b', ar: true,  speed: 94, accel: 82, drift: 84 },
-    { id: 'nova',   name: 'Dra. Nova',      emoji: '👩‍⚕️', tag: 'Médica Flash AR',    color: '#2ee59d', accent: '#ffffff', ar: true,  speed: 86, accel: 95, drift: 90 },
-    { id: 'robo',   name: 'Robo-X9',        emoji: '🤖', tag: 'Ciborg Holokart',     color: '#4cc9f0', accent: '#9b5de5', ar: true,  speed: 95, accel: 80, drift: 85 },
-    { id: 'luna',   name: 'Luna Star',      emoji: '🦄', tag: 'Unicornio AR',        color: '#ff66d9', accent: '#ffd43b', ar: true,  speed: 88, accel: 90, drift: 96 },
-    { id: 'mochi',  name: 'Chef Mochi',     emoji: '🐱', tag: 'Equilibrado',         color: '#ff6b9d', accent: '#ffffff', ar: false, speed: 85, accel: 88, drift: 88 },
-    { id: 'rexy',   name: 'Rexy Turbo',     emoji: '🦖', tag: 'Peso Pesado',         color: '#38b000', accent: '#ffd43b', ar: false, speed: 97, accel: 74, drift: 78 },
-    { id: 'kira',   name: 'Kira Drift',     emoji: '🦊', tag: 'Rey del Derrape',     color: '#9b5de5', accent: '#00f5d4', ar: true,  speed: 89, accel: 84, drift: 98 },
-    { id: 'bubu',   name: 'Bubu Rayo',      emoji: '🐻', tag: 'Todoterreno',         color: '#ffb703', accent: '#ff4554', ar: false, speed: 93, accel: 78, drift: 82 },
+    { id: 'profe',  name: 'Profe PerdIA',   emoji: '👩‍🔬', img: './profeperdia_logo.jpg', tag: 'Científica 3D AR', color: '#00f5d4', accent: '#ff2e93', ar: true,  charStyle: 'profe', skin: '#ffdbac', hair: '#5c2d16', speed: 90, accel: 92, drift: 94 },
+    { id: 'astro',  name: 'Astro Leo',      emoji: '🧑‍🚀', tag: 'Astronauta 3D AR',   color: '#3a86ff', accent: '#00f5d4', ar: true,  charStyle: 'astro', skin: '#f1c27d', hair: '#222222', speed: 92, accel: 86, drift: 88 },
+    { id: 'brasa',  name: 'Capitana Brasa', emoji: '🧑‍🚒', tag: 'Bombera 3D Turbo',   color: '#ff4554', accent: '#ffd43b', ar: true,  charStyle: 'brasa', skin: '#e0ac69', hair: '#2b1b17', speed: 94, accel: 82, drift: 84 },
+    { id: 'nova',   name: 'Dra. Nova',      emoji: '👩‍⚕️', tag: 'Médica 3D Flash',    color: '#2ee59d', accent: '#ffffff', ar: true,  charStyle: 'nova',  skin: '#ffdbac', hair: '#d4a017', speed: 86, accel: 95, drift: 90 },
+    { id: 'robo',   name: 'Robo-X9',        emoji: '🤖', tag: 'Ciborg 3D Holokart',   color: '#4cc9f0', accent: '#9b5de5', ar: true,  charStyle: 'robo',  skin: '#94a3b8', hair: '#00f5d4', speed: 95, accel: 80, drift: 85 },
+    { id: 'luna',   name: 'Luna Star',      emoji: '🦄', tag: 'Unicornio 3D AR',      color: '#ff66d9', accent: '#ffd43b', ar: true,  charStyle: 'luna',  skin: '#fff0f6', hair: '#ff66d9', speed: 88, accel: 90, drift: 96 },
+    { id: 'mochi',  name: 'Chef Mochi',     emoji: '🐱', tag: 'Gato Chef 3D',         color: '#ff6b9d', accent: '#ffffff', ar: false, charStyle: 'cat',   skin: '#ffd6a5', hair: '#ffffff', speed: 85, accel: 88, drift: 88 },
+    { id: 'rexy',   name: 'Rexy Turbo',     emoji: '🦖', tag: 'Dino 3D Pesado',       color: '#38b000', accent: '#ffd43b', ar: false, charStyle: 'dino',  skin: '#52b788', hair: '#ffd43b', speed: 97, accel: 74, drift: 78 },
+    { id: 'kira',   name: 'Kira Drift',     emoji: '🦊', tag: 'Zorro 3D Derrape',     color: '#9b5de5', accent: '#00f5d4', ar: true,  charStyle: 'fox',   skin: '#f77f00', hair: '#ffffff', speed: 89, accel: 84, drift: 98 },
+    { id: 'bubu',   name: 'Bubu Rayo',      emoji: '🐻', tag: 'Oso 3D Todoterreno',   color: '#ffb703', accent: '#ff4554', ar: false, charStyle: 'bear',  skin: '#9c6644', hair: '#7f4f24', speed: 93, accel: 78, drift: 82 },
   ];
 
   const AI_ROSTER = [
-    { name: 'Pipo',  emoji: '🐸', color: '#2ee59d', accent: '#ffd43b', ar: true },
-    { name: 'Nube',  emoji: '🐰', color: '#ff99c8', accent: '#ffffff', ar: true },
-    { name: 'Taco',  emoji: '🦖', color: '#38b000', accent: '#ffd43b', ar: false },
-    { name: 'Zuzu',  emoji: '🐼', color: '#e0e1dd', accent: '#00f5d4', ar: true },
-    { name: 'Pika',  emoji: '⚡', color: '#ffd43b', accent: '#ff4554', ar: true },
-    { name: 'Koko',  emoji: '🐧', color: '#4cc9f0', accent: '#ffffff', ar: false },
-    { name: 'Blaze', emoji: '🐉', color: '#ff595e', accent: '#ffd43b', ar: true },
+    { name: 'Pipo',  emoji: '🐸', color: '#2ee59d', accent: '#ffd43b', ar: true,  charStyle: 'frog',   skin: '#40c057', hair: '#2b8a3e' },
+    { name: 'Nube',  emoji: '🐰', color: '#ff99c8', accent: '#ffffff', ar: true,  charStyle: 'bunny',  skin: '#f8f9fa', hair: '#ff99c8' },
+    { name: 'Taco',  emoji: '🦖', color: '#38b000', accent: '#ffd43b', ar: false, charStyle: 'dino',   skin: '#52b788', hair: '#ffd43b' },
+    { name: 'Zuzu',  emoji: '🐼', color: '#e0e1dd', accent: '#00f5d4', ar: true,  charStyle: 'panda',  skin: '#ffffff', hair: '#111111' },
+    { name: 'Pika',  emoji: '⚡', color: '#ffd43b', accent: '#ff4554', ar: true,  charStyle: 'astro',  skin: '#ffdbac', hair: '#ffd43b' },
+    { name: 'Koko',  emoji: '🐧', color: '#4cc9f0', accent: '#ffffff', ar: false, charStyle: 'penguin',skin: '#1d3557', hair: '#ffb703' },
+    { name: 'Blaze', emoji: '🐉', color: '#ff595e', accent: '#ffd43b', ar: true,  charStyle: 'brasa',  skin: '#f1c27d', hair: '#ff595e' },
   ];
 
   const TRACKS = [
@@ -942,10 +1189,12 @@
   ];
 
   const ITEMS = [
-    { id: 'shroom', emoji: '🍄', name: '¡Champiñón Turbo!' },
-    { id: 'shell',  emoji: '🐢', name: '¡Caparazón 3D!' },
-    { id: 'star',   emoji: '🌟', name: '¡ESTRELLA INVENCIBLE!' },
-    { id: 'banana', emoji: '🍌', name: '¡Plátano Trampa!' },
+    { id: 'shroom',    emoji: '🍄', name: '¡Champiñón Turbo!' },
+    { id: 'shell',     emoji: '🐢', name: '¡Caparazón Teledirigido!' },
+    { id: 'banana',    emoji: '🍌', name: '¡Plátano Trampa!' },
+    { id: 'bomb',      emoji: '💣', name: '¡Bomba-Bum 3D!' },
+    { id: 'lightning', emoji: '⚡', name: '¡Rayo para Rivales!' },
+    { id: 'star',      emoji: '🌟', name: '¡ESTRELLA INVENCIBLE!' },
   ];
 
   // App Settings State
@@ -1220,22 +1469,23 @@
       boostZones.push({ u, lat: 0 });
     }
 
-    // Spinning 3D Item / Quiz Cubes (5 rows of 3)
-    const boxGeo = new THREE.BoxGeometry(2.1, 2.1, 2.1);
+    // Spinning 3D Item Cubes (5 rows of 3: normal Cyan/Rainbow Item Boxes + 1 optional Golden Quiz Bonus on side!)
+    const boxGeo = new THREE.BoxGeometry(2.35, 2.35, 2.35);
     for (let r = 0; r < 5; r++) {
       const u = 0.12 + r * 0.19;
       const fr = getTrackFrame(u);
-      [-5.2, 0, 5.2].forEach(lat => {
+      [-5.4, 0, 5.4].forEach((lat, li) => {
+        const isBonusQuiz = (currentSubject !== 'libre' && r === 2 && li === 2); // 1 optional Golden Bonus cube per lap
         const bMat = new THREE.MeshStandardMaterial({
-          color: currentSubject === 'libre' ? 0x00f5d4 : 0xffd43b,
-          emissive: currentSubject === 'libre' ? 0x007788 : 0x884400,
-          metalness: 0.45, roughness: 0.2, transparent: true, opacity: 0.92
+          color: isBonusQuiz ? 0xffd43b : 0x00f5d4,
+          emissive: isBonusQuiz ? 0xaa6600 : 0x007799,
+          metalness: 0.45, roughness: 0.18, transparent: true, opacity: 0.94
         });
         const cube = new THREE.Mesh(boxGeo, bMat);
         const pos = fr.pos.clone().addScaledVector(fr.right, lat);
-        cube.position.set(pos.x, pos.y + 2.2, pos.z);
+        cube.position.set(pos.x, pos.y + 2.3, pos.z);
         worldGroup.add(cube);
-        itemBoxObjs.push({ mesh: cube, u, lat, baseY: pos.y + 2.2, cooldown: 0 });
+        itemBoxObjs.push({ mesh: cube, u, lat, baseY: pos.y + 2.3, cooldown: 0, isBonusQuiz });
       });
     }
 
@@ -1290,37 +1540,167 @@
   }
 
   // =========================================================
-  // 5. 3D DETAILED MARIO KART BUILDER (WITH AR HOLO RING)
+  // 5. 3D DETAILED MARIO KART + REAL 3D ARTICULATED CHARACTERS
   // =========================================================
+  function build3DCharacter(racer, accMat) {
+    const driver = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(racer.skin || '#ffdbac'), roughness: 0.55 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(racer.hair || '#3a2214'), roughness: 0.45 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x111522, roughness: 0.2 });
+    const suitMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(racer.color), roughness: 0.4, metalness: 0.15 });
+    const style = racer.charStyle || 'astro';
+
+    // Torso / Racing Suit + Seat Back
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.95, 12), style === 'profe' || style === 'nova' ? whiteMat : suitMat);
+    torso.position.set(0, 1.48, -0.25); torso.castShadow = true;
+    driver.add(torso);
+
+    // Collar / Scarf / Tie detail
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.1, 8, 16), accMat);
+    collar.rotation.x = Math.PI / 2; collar.position.set(0, 1.9, -0.22);
+    driver.add(collar);
+
+    // Arms reaching forward to grip steering wheel
+    const armGeo = new THREE.CylinderGeometry(0.14, 0.13, 0.85, 8);
+    const armL = new THREE.Mesh(armGeo, suitMat); armL.position.set(-0.46, 1.62, 0.22); armL.rotation.x = Math.PI * 0.42; armL.rotation.z = -0.22;
+    const armR = new THREE.Mesh(armGeo, suitMat); armR.position.set(0.46, 1.62, 0.22); armR.rotation.x = Math.PI * 0.42; armR.rotation.z = 0.22;
+    const gloveGeo = new THREE.SphereGeometry(0.17, 10, 10);
+    const gloveL = new THREE.Mesh(gloveGeo, whiteMat); gloveL.position.set(-0.34, 1.54, 0.62);
+    const gloveR = new THREE.Mesh(gloveGeo, whiteMat); gloveR.position.set(0.34, 1.54, 0.62);
+    driver.add(armL, armR, gloveL, gloveR);
+
+    // Head Group (turns slightly when steering!)
+    const headGrp = new THREE.Group();
+    headGrp.position.set(0, 2.38, -0.22);
+    driver.add(headGrp);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.56, 16, 16), skinMat);
+    head.castShadow = true;
+    headGrp.add(head);
+
+    // Cute 3D Eyes + Pupils (facing +Z, forward!)
+    const eyeGeo = new THREE.SphereGeometry(0.11, 10, 10);
+    const pupGeo = new THREE.SphereGeometry(0.06, 8, 8);
+    [-0.2, 0.2].forEach(ex => {
+      const eye = new THREE.Mesh(eyeGeo, whiteMat); eye.position.set(ex, 0.06, 0.48);
+      const pup = new THREE.Mesh(pupGeo, pupilMat); pup.position.set(ex, 0.06, 0.56);
+      headGrp.add(eye, pup);
+    });
+
+    // Character-specific 3D Hair / Helmet / Ears / Accessories!
+    if (style === 'profe') {
+      // Hair bun + ponytail + glasses + scientific visor!
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.6, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hairCap.rotation.x = -0.25;
+      const ponytail = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), hairMat);
+      ponytail.position.set(0, 0.05, -0.62); ponytail.scale.set(0.9, 1.35, 0.9);
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x00f5d4, emissive: 0x007777, metalness: 0.7 });
+      const gL = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 8, 16), glassMat); gL.position.set(-0.2, 0.06, 0.54);
+      const gR = gL.clone(); gR.position.x = 0.2;
+      headGrp.add(hairCap, ponytail, gL, gR);
+    } else if (style === 'astro') {
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.68, 16, 16), whiteMat);
+      const visor = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 14, -Math.PI * 0.35, Math.PI * 0.7, Math.PI * 0.25, Math.PI * 0.42),
+        new THREE.MeshStandardMaterial({ color: 0xffd43b, metalness: 0.9, roughness: 0.1 }));
+      visor.rotation.y = Math.PI / 2;
+      headGrp.add(helmet, visor);
+    } else if (style === 'brasa') {
+      const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.68, 0.42, 14), new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.3 }));
+      helm.position.set(0, 0.4, -0.04);
+      const badge = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.1), new THREE.MeshStandardMaterial({ color: 0xffd43b, metalness: 0.6 }));
+      badge.position.set(0, 0.42, 0.58);
+      headGrp.add(helm, badge);
+    } else if (style === 'nova') {
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.6, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
+      hair.rotation.x = -0.2;
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.26, 0.36), whiteMat); cap.position.set(0, 0.62, 0.05);
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.06), new THREE.MeshBasicMaterial({ color: 0xff2e54 })); cross.position.set(0, 0.62, 0.25);
+      headGrp.add(hair, cap, cross);
+    } else if (style === 'robo') {
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.24, 0.25), new THREE.MeshBasicMaterial({ color: 0x00f5d4 }));
+      visor.position.set(0, 0.08, 0.46);
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.55, 8), hairMat); ant.position.set(0, 0.78, 0);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff2e93 })); tip.position.set(0, 1.06, 0);
+      headGrp.add(visor, ant, tip);
+    } else if (style === 'luna') {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.72, 10), new THREE.MeshStandardMaterial({ color: 0xffd43b, metalness: 0.7, emissive: 0x553300 }));
+      horn.position.set(0, 0.76, 0.26); horn.rotation.x = 0.35;
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 8), hairMat); earL.position.set(-0.38, 0.54, 0); earL.rotation.z = 0.35;
+      const earR = earL.clone(); earR.position.x = 0.38; earR.rotation.z = -0.35;
+      headGrp.add(horn, earL, earR);
+    } else if (style === 'cat' || style === 'fox') {
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.48, 8), skinMat); earL.position.set(-0.36, 0.58, 0); earL.rotation.z = 0.28;
+      const earR = earL.clone(); earR.position.x = 0.36; earR.rotation.z = -0.28;
+      headGrp.add(earL, earR);
+      if (style === 'cat') {
+        const chefHat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.52, 12), whiteMat); chefHat.position.set(0, 0.75, -0.05);
+        headGrp.add(chefHat);
+      }
+    } else if (style === 'dino') {
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.45), skinMat); snout.position.set(0, -0.1, 0.5);
+      headGrp.add(snout);
+      for (let si = 0; si < 3; si++) {
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 6), hairMat);
+        sp.position.set(0, 0.52 - si * 0.22, -0.15 - si * 0.28); sp.rotation.x = -0.6 - si * 0.35;
+        headGrp.add(sp);
+      }
+    } else if (style === 'bunny') {
+      const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.85, 10), skinMat); earL.position.set(-0.24, 0.82, -0.08); earL.rotation.z = 0.16;
+      const earR = earL.clone(); earR.position.x = 0.24; earR.rotation.z = -0.16;
+      headGrp.add(earL, earR);
+    } else if (style === 'frog') {
+      [-0.28, 0.28].forEach(ex => {
+        const bump = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), skinMat); bump.position.set(ex, 0.46, 0.15);
+        headGrp.add(bump);
+      });
+    } else if (style === 'penguin') {
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 8), hairMat); beak.rotation.x = Math.PI / 2; beak.position.set(0, -0.06, 0.65);
+      headGrp.add(beak);
+    } else {
+      // Bear / Panda round 3D ears
+      const earL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), hairMat); earL.position.set(-0.42, 0.48, 0);
+      const earR = earL.clone(); earR.position.x = 0.42;
+      headGrp.add(earL, earR);
+    }
+
+    return { driver, headGrp };
+  }
+
   function create3DKart(racer) {
     const root = new THREE.Group();
     const chassis = new THREE.Group();
+    chassis.scale.setScalar(1.32); // Full Mario Kart 8 size — both player & rivals identical size!
     root.add(chassis);
 
     const bodyCol = new THREE.Color(racer.color);
     const accCol = new THREE.Color(racer.accent || '#ffffff');
-    const bodyMat = new THREE.MeshStandardMaterial({ color: bodyCol, metalness: 0.42, roughness: 0.28 });
-    const accMat = new THREE.MeshStandardMaterial({ color: accCol, metalness: 0.35, roughness: 0.3 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: bodyCol, metalness: 0.42, roughness: 0.26 });
+    const accMat = new THREE.MeshStandardMaterial({ color: accCol, metalness: 0.35, roughness: 0.28 });
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x171c2c, roughness: 0.65 });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd9e2f2, metalness: 0.85, roughness: 0.2 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd9e2f2, metalness: 0.85, roughness: 0.18 });
 
     // Lower body tub
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 3.6), bodyMat);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.66, 3.65), bodyMat);
     base.position.set(0, 0.72, 0); base.castShadow = true;
     chassis.add(base);
 
     // Aerodynamic front nose
-    const nose = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.52, 1.3), bodyMat);
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.52, 1.32), bodyMat);
     nose.position.set(0, 0.66, 2.05); nose.rotation.x = 0.16;
     chassis.add(nose);
 
-    // Racing stripe
+    // Racing stripe & 3D Steering Wheel
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 4.1), accMat);
-    stripe.position.set(0, 1.05, 0.3);
-    chassis.add(stripe);
+    stripe.position.set(0, 1.06, 0.3);
+    const swCol = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 8), darkMat);
+    swCol.position.set(0, 1.25, 0.95); swCol.rotation.x = -0.5;
+    const steerWheel = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 8, 16), darkMat);
+    steerWheel.position.set(0, 1.52, 0.72); steerWheel.rotation.x = -0.45;
+    chassis.add(stripe, swCol, steerWheel);
 
     // Front Bumper & Rear Spoiler Wing
-    const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.32, 0.4), darkMat);
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.32, 0.42), darkMat);
     bumper.position.set(0, 0.48, 2.68);
     chassis.add(bumper);
 
@@ -1336,62 +1716,55 @@
     const pipeR = pipeL.clone(); pipeR.position.x = 0.55;
     chassis.add(pipeL, pipeR);
 
-    const flameGeo = new THREE.ConeGeometry(0.24, 1.7, 8);
-    const flameMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4, transparent: true, opacity: 0.9 });
-    const flameL = new THREE.Mesh(flameGeo, flameMat); flameL.rotation.x = -Math.PI / 2; flameL.position.set(-0.55, 0.95, -2.9); flameL.visible = false;
+    const flameGeo = new THREE.ConeGeometry(0.26, 1.85, 8);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4, transparent: true, opacity: 0.92 });
+    const flameL = new THREE.Mesh(flameGeo, flameMat); flameL.rotation.x = -Math.PI / 2; flameL.position.set(-0.55, 0.95, -2.95); flameL.visible = false;
     const flameR = flameL.clone(); flameR.position.x = 0.55;
     chassis.add(flameL, flameR);
 
     // Tail Lights
     const tlMat = new THREE.MeshBasicMaterial({ color: 0xff2e54 });
-    const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.2, 0.12), tlMat); tlL.position.set(-0.75, 0.75, -1.82);
-    const tlR = tlL.clone(); tlR.position.x = 0.75;
+    const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.12), tlMat); tlL.position.set(-0.76, 0.75, -1.84);
+    const tlR = tlL.clone(); tlR.position.x = 0.76;
     chassis.add(tlL, tlR);
 
     // 4 3D Tires with Alloy Rims
-    const wheelGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.52, 16);
-    const rimGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.55, 10);
+    const wheelGeo = new THREE.CylinderGeometry(0.56, 0.56, 0.54, 16);
+    const rimGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.56, 10);
     const tireMat = new THREE.MeshStandardMaterial({ color: 0x151821, roughness: 0.85 });
     const wheels = [];
     const frontPivots = [];
-    [[-1.25, 0.55, 1.35, true], [1.25, 0.55, 1.35, true], [-1.35, 0.62, -1.25, false], [1.35, 0.62, -1.25, false]].forEach(([wx, wy, wz, isFront]) => {
+    [[-1.26, 0.56, 1.35, true], [1.26, 0.56, 1.35, true], [-1.36, 0.62, -1.25, false], [1.36, 0.62, -1.25, false]].forEach(([wx, wy, wz, isFront]) => {
       const piv = new THREE.Group(); piv.position.set(wx, wy, wz);
       const wMesh = new THREE.Mesh(wheelGeo, tireMat); wMesh.rotation.z = Math.PI / 2;
-      if (!isFront) wMesh.scale.set(1.15, 1.25, 1.15);
+      if (!isFront) wMesh.scale.set(1.16, 1.25, 1.16);
       const rMesh = new THREE.Mesh(rimGeo, chromeMat); rMesh.rotation.z = Math.PI / 2;
-      if (!isFront) rMesh.scale.set(1.15, 1.25, 1.15);
+      if (!isFront) rMesh.scale.set(1.16, 1.25, 1.16);
       const wGrp = new THREE.Group(); wGrp.add(wMesh, rMesh);
       piv.add(wGrp); chassis.add(piv);
       wheels.push(wGrp);
       if (isFront) frontPivots.push(piv);
     });
 
-    // Driver Seat, Torso & 3D AR Hologram Head Billboard
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.9, 10), accMat);
-    torso.position.set(0, 1.45, -0.2);
-    chassis.add(torso);
-
-    const sprMat = new THREE.SpriteMaterial({ map: makeEmojiSpriteTex(racer.emoji, racer.color, racer.id === 'profe'), transparent: true });
-    const avatarSprite = new THREE.Sprite(sprMat);
-    avatarSprite.scale.set(1.75, 1.75, 1);
-    avatarSprite.position.set(0, 2.55, -0.2);
-    chassis.add(avatarSprite);
+    // Real 3D Articulated Character sitting in the cockpit!
+    const { driver, headGrp } = build3DCharacter(racer, accMat);
+    chassis.add(driver);
 
     // 3D AR Holographic Projection Ring underneath kart
     const holoRing = new THREE.Mesh(
-      new THREE.RingGeometry(2.15, 2.48, 32),
-      new THREE.MeshBasicMaterial({ color: 0x00f5d4, side: THREE.DoubleSide, transparent: true, opacity: racer.ar ? 0.78 : 0.28 })
+      new THREE.RingGeometry(2.8, 3.2, 32),
+      new THREE.MeshBasicMaterial({ color: 0x00f5d4, side: THREE.DoubleSide, transparent: true, opacity: racer.ar ? 0.75 : 0.25 })
     );
     holoRing.rotation.x = -Math.PI / 2; holoRing.position.y = 0.16;
     root.add(holoRing);
 
     // Drift Spark Glows at Rear Tires
-    const sparkMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4, transparent: true, opacity: 0.9 });
-    const sparkL = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), sparkMat); sparkL.position.set(-1.35, 0.42, -1.75); sparkL.visible = false;
+    const sparkMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4, transparent: true, opacity: 0.92 });
+    const sparkL = new THREE.Mesh(new THREE.SphereGeometry(0.48, 8, 8), sparkMat); sparkL.position.set(-1.35, 0.42, -1.75); sparkL.visible = false;
     const sparkR = sparkL.clone(); sparkR.position.x = 1.35;
     chassis.add(sparkL, sparkR);
 
-    return { root, chassis, bodyMat, flameL, flameR, wheels, frontPivots, holoRing, sparkL, sparkR, sparkMat };
+    return { root, chassis, bodyMat, flameL, flameR, wheels, frontPivots, steerWheel, headGrp, holoRing, sparkL, sparkR, sparkMat };
   }
 
   // =========================================================
@@ -1584,15 +1957,84 @@
     alert(`🎵 ¡Música cargada: ${f.name}!`);
   };
 
-  // Panel Profe
+  // Panel Profe & LOMLOE Evaluation Criteria Export
   const profeModal = document.getElementById('profe-modal');
+  function gradeFromPct(pct) {
+    if (pct >= 90) return 'Sobresaliente (SB)';
+    if (pct >= 70) return 'Notable (NT)';
+    if (pct >= 60) return 'Bien (BI)';
+    if (pct >= 50) return 'Suficiente (SU)';
+    return 'En proceso (IN)';
+  }
   function updateProfeCount() {
     let tot = 0;
     Object.values(questionBank).forEach(lvl => Object.values(lvl).forEach(arr => tot += arr.length));
-    document.getElementById('profe-count').textContent = `Total guardadas en el banco: ${tot} preguntas (Infantil a 6º Primaria)`;
+    const rem = Math.max(0, tot - usedQuestions.size);
+    document.getElementById('profe-count').textContent = `Banco de recursos: ${tot} preguntas totales • ${rem} sin repetir todavía`;
   }
-  document.getElementById('btn-profe').onclick = () => { updateProfeCount(); profeModal.classList.add('show'); };
+  function updateEvalSummary() {
+    const el = document.getElementById('eval-summary');
+    if (!evalLog.length) {
+      el.innerHTML = '<span style="opacity:0.75;">Todavía no hay rondas registradas. Al completar una ronda de 5 preguntas se guardarán aquí automáticamente con su criterio LOMLOE.</span>';
+      return;
+    }
+    el.innerHTML = evalLog.slice(-6).reverse().map(r =>
+      `<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><strong>${r.student}</strong> • ${r.levelLabel} • ${r.subLabel}: <strong>${r.correct}/${r.total} (${r.pct}%)</strong> ${r.passed ? '✅' : '🔄'} <span style="opacity:0.75;">[${r.critCode}]</span></div>`
+    ).join('');
+  }
+  function recordEvaluation(lvl, sub, correct, total, passed) {
+    const crit = (EVAL_CRITERIA[lvl] && EVAL_CRITERIA[lvl][sub]) || (EVAL_CRITERIA[lvl] && EVAL_CRITERIA[lvl].mixto) || { code: 'LOMLOE', desc: 'Evaluación competencial', comp: 'CCL, STEM' };
+    const pct = Math.round((correct / Math.max(1, total)) * 100);
+    const student = (document.getElementById('p-student')?.value || '').trim() || `Grupo ${LEVELS[lvl].label}`;
+    evalLog.push({
+      date: new Date().toLocaleString('es-ES'),
+      student, level: lvl, levelLabel: LEVELS[lvl].label,
+      sub, subLabel: SUB_LABELS[sub] || 'Mixto Todas',
+      total, correct, pct, passed,
+      critCode: crit.code, critDesc: crit.desc, comp: crit.comp, grade: gradeFromPct(pct)
+    });
+    saveEvalLog();
+  }
+  document.getElementById('btn-profe').onclick = () => { updateProfeCount(); updateEvalSummary(); profeModal.classList.add('show'); };
   document.getElementById('btn-profe-close').onclick = () => profeModal.classList.remove('show');
+  document.getElementById('btn-reset-used').onclick = () => { usedQuestions.clear(); saveUsedQuestions(); updateProfeCount(); alert('♻️ Registro de preguntas usadas reiniciado.'); };
+  document.getElementById('btn-eval-clear').onclick = () => { if (confirm('¿Limpiar el registro de evaluación del alumnado?')) { evalLog = []; saveEvalLog(); } };
+
+  // Export LOMLOE Criteria & Results as Excel-compatible CSV (UTF-8 BOM)
+  document.getElementById('btn-eval-csv').onclick = () => {
+    const header = ['Fecha','Alumno/Grupo','Nivel','Materia/SdA','Aciertos','Total','Porcentaje','Superado (>=3/5)','Valoracion','Codigo Criterio LOMLOE','Descripcion Criterio','Competencias Clave'];
+    const rows = evalLog.length ? evalLog.map(r => [
+      r.date, r.student, r.levelLabel, r.subLabel, r.correct, r.total, r.pct + '%',
+      r.passed ? 'SI' : 'NO', r.grade, r.critCode, r.critDesc, r.comp
+    ]) : Object.entries(EVAL_CRITERIA).flatMap(([lvl, subs]) => Object.entries(subs).map(([sub, c]) => [
+      new Date().toLocaleDateString('es-ES'), '(Plantilla Criterios)', LEVELS[lvl].label, SUB_LABELS[sub] || 'Mixto', '-', '5', '-', '-', '-', c.code, c.desc, c.comp
+    ]));
+    const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const csv = '\uFEFF' + [header.map(esc).join(';'), ...rows.map(r => r.map(esc).join(';'))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'criterios_evaluacion_lomloe_starlight_kart.csv'; a.click();
+  };
+
+  // Export Printable LOMLOE Rubric & Evaluation Report (HTML)
+  document.getElementById('btn-eval-html').onclick = () => {
+    const rowsHtml = (evalLog.length ? evalLog : []).map(r =>
+      `<tr><td>${r.date}</td><td>${r.student}</td><td>${r.levelLabel}</td><td>${r.subLabel}</td><td><strong>${r.correct}/${r.total} (${r.pct}%)</strong></td><td>${r.grade}</td><td><strong>${r.critCode}</strong>: ${r.critDesc}</td><td>${r.comp}</td></tr>`
+    ).join('') || '<tr><td colspan="8" style="text-align:center;color:#666;">Sin sesiones registradas todavía (se incluye tabla completa de criterios abajo).</td></tr>';
+    const critRows = Object.entries(EVAL_CRITERIA).flatMap(([lvl, subs]) => Object.entries(subs).map(([sub, c]) =>
+      `<tr><td>${LEVELS[lvl].label}</td><td>${SUB_LABELS[sub] || 'Mixto'}</td><td><strong>${c.code}</strong></td><td>${c.desc}</td><td>${c.comp}</td></tr>`
+    )).join('');
+    const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe Criterios LOMLOE - Starlight Kart 3D</title>
+      <style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}h1,h2{color:#1b1245}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #ccc;padding:7px 9px;text-align:left}th{background:#eef2ff}</style></head>
+      <body><h1>📊 Informe de Evaluación y Criterios LOMLOE — Starlight Kart 3D</h1>
+      <p>Generado el ${new Date().toLocaleString('es-ES')} • La Profe PerdIA</p>
+      <h2>1. Resultados del Alumnado</h2>
+      <table><thead><tr><th>Fecha</th><th>Alumno/Grupo</th><th>Nivel</th><th>Materia</th><th>Puntuación</th><th>Valoración</th><th>Criterio LOMLOE</th><th>Competencias</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <h2>2. Catálogo Completo de Criterios de Evaluación LOMLOE (Infantil a 6º Primaria)</h2>
+      <table><thead><tr><th>Nivel</th><th>Materia / SdA</th><th>Código</th><th>Criterio de Evaluación</th><th>Competencias Clave</th></tr></thead><tbody>${critRows}</tbody></table>
+      <script>window.print();<\/script></body></html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rubrica_criterios_lomloe_starlight_kart.html'; a.click();
+  };
   document.getElementById('btn-profe-add').onclick = () => {
     const lvl = document.getElementById('p-lvl').value;
     const cat = document.getElementById('p-cat').value;
@@ -1733,7 +2175,137 @@
     players = []; aiKarts = []; shells3D = []; bananas3D = [];
   }
 
-  function startRace() {
+  function pickFreshQuestion(lvl, subPref) {
+    const lvlBank = questionBank[lvl] || questionBank.p34;
+    const allSubs = Object.keys(lvlBank).filter(k => lvlBank[k] && lvlBank[k].length);
+    const chosenSub = subPref === 'mixto' ? allSubs[Math.floor(Math.random() * allSubs.length)] : (lvlBank[subPref]?.length ? subPref : allSubs[0]);
+    const pool = lvlBank[chosenSub] || [];
+    let avail = pool.filter(it => !usedQuestions.has(`${lvl}|${chosenSub}|${it.q}`));
+    if (!avail.length) {
+      // Clear only this level+subject keys so other subjects stay non-repeating!
+      for (const k of [...usedQuestions]) { if (k.startsWith(`${lvl}|${chosenSub}|`)) usedQuestions.delete(k); }
+      avail = pool;
+    }
+    const qObj = avail[Math.floor(Math.random() * avail.length)];
+    usedQuestions.add(`${lvl}|${chosenSub}|${qObj.q}`);
+    saveUsedQuestions();
+    return { qObj, chosenSub };
+  }
+
+  // Pre-race 5-Question Qualifying Round (Must pass >= 3/5 to race!)
+  let qualifyingBoost = 0;
+  function startQualifyingRound() {
+    AudioSys.init(); AudioSys.playClick();
+    if (currentSubject === 'libre') { qualifyingBoost = 0; launchActual3DRace(); return; }
+
+    menuEl.classList.add('hidden');
+    finishEl.classList.remove('show');
+    AudioSys.setBgmState('quiz');
+    state = 'quiz';
+
+    const TOTAL_Q = 5, MIN_PASS = 3;
+    let qIdx = 0, correctCount = 0;
+    const results = [];
+    const roundBar = document.getElementById('quiz-round-bar');
+    const starsEl = document.getElementById('quiz-stars');
+    const actionsEl = document.getElementById('quiz-actions');
+    roundBar.style.display = 'flex';
+    actionsEl.style.display = 'none'; actionsEl.innerHTML = '';
+
+    function renderStars() {
+      let html = '';
+      for (let i = 0; i < TOTAL_Q; i++) {
+        html += i < results.length ? (results[i] ? '⭐' : '❌') : '⚪';
+      }
+      starsEl.innerHTML = html;
+      document.getElementById('quiz-round-step').textContent = `🏁 Clasificación: Pregunta ${Math.min(qIdx + 1, TOTAL_Q)} / ${TOTAL_Q}`;
+      document.getElementById('quiz-round-goal').textContent = `Aciertos: ${correctCount}/${TOTAL_Q} (mín. ${MIN_PASS})`;
+    }
+
+    function showNextQ() {
+      if (qIdx >= TOTAL_Q) {
+        const passed = correctCount >= MIN_PASS;
+        recordEvaluation(currentLevel, currentSubject, correctCount, TOTAL_Q, passed);
+        document.getElementById('quiz-visual').classList.remove('show');
+        document.getElementById('quiz-opts').innerHTML = '';
+        actionsEl.style.display = 'flex';
+        if (passed) {
+          qualifyingBoost = correctCount === 5 ? 1.8 : correctCount === 4 ? 1.1 : 0;
+          AudioSys.playWin();
+          document.getElementById('quiz-q').textContent = correctCount === 5
+            ? `🏆 ¡${correctCount}/5 PERFECTO! ¡Clasificado con SALIDA SUPER TURBO!`
+            : `🎉 ¡${correctCount}/5 SUPERADO! ¡Listo para correr en 3D!`;
+          document.getElementById('quiz-feedback').textContent = 'En pista recoge cajas ? para lanzar habilidades y obstáculos a tus rivales.';
+          actionsEl.innerHTML = `<button class="start-btn" id="btn-go-track">🏎️ ¡EMPEZAR CARRERA 3D! 🚀</button>`;
+          document.getElementById('btn-go-track').onclick = () => {
+            document.getElementById('quiz-modal').classList.remove('show');
+            roundBar.style.display = 'none';
+            launchActual3DRace();
+          };
+        } else {
+          AudioSys.playHit();
+          document.getElementById('quiz-q').textContent = `💪 Has acertado ${correctCount} de ${TOTAL_Q} (necesitas al menos ${MIN_PASS} para correr)`;
+          document.getElementById('quiz-feedback').textContent = '¡No pasa nada! Prueba otra ronda con 5 preguntas nuevas sin repetir.';
+          actionsEl.innerHTML = `
+            <button class="start-btn" id="btn-retry-round">🔄 Nueva Ronda (5 preguntas nuevas)</button>
+            <button class="pill-btn" id="btn-cancel-round" style="padding:13px 24px;font-size:16px;">🏠 Menú</button>`;
+          document.getElementById('btn-retry-round').onclick = () => startQualifyingRound();
+          document.getElementById('btn-cancel-round').onclick = () => {
+            document.getElementById('quiz-modal').classList.remove('show');
+            roundBar.style.display = 'none';
+            backToMenu();
+          };
+        }
+        return;
+      }
+
+      renderStars();
+      const { qObj, chosenSub } = pickFreshQuestion(currentLevel, currentSubject);
+      document.getElementById('quiz-badge').textContent = `${LEVELS[currentLevel].label} • ${SUB_LABELS[chosenSub] || chosenSub}`;
+      document.getElementById('quiz-who').textContent = `Ronda Clasificatoria`;
+      const visEl = document.getElementById('quiz-visual');
+      if (qObj.vis) { visEl.textContent = qObj.vis; visEl.classList.add('show'); }
+      else { visEl.textContent = ''; visEl.classList.remove('show'); }
+      document.getElementById('quiz-q').textContent = qObj.q;
+      document.getElementById('quiz-feedback').textContent = '';
+
+      activeQuizText = qObj.q;
+      activeQuizLang = qObj.lang || (chosenSub === 'ingles' ? 'en-US' : 'es-ES');
+      if (LEVELS[currentLevel].autoTTS || chosenSub === 'ingles') AudioSys.speak(activeQuizText, activeQuizLang);
+
+      const optsEl = document.getElementById('quiz-opts');
+      optsEl.innerHTML = '';
+      const shuffled = [...qObj.opts].sort(() => Math.random() - 0.5);
+      shuffled.forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.className = `quiz-opt c${oi % 4}`;
+        btn.textContent = opt;
+        btn.onclick = () => {
+          Array.from(optsEl.children).forEach(b => b.disabled = true);
+          if (opt === qObj.a) {
+            btn.classList.add('ok');
+            correctCount++; results.push(true);
+            document.getElementById('quiz-feedback').textContent = '✅ ¡CORRECTO! +1 estrella';
+            AudioSys.playItemBox();
+          } else {
+            btn.classList.add('bad'); results.push(false);
+            Array.from(optsEl.children).forEach(b => { if (b.textContent === qObj.a) b.classList.add('ok'); });
+            document.getElementById('quiz-feedback').textContent = `💡 La respuesta correcta era: ${qObj.a}`;
+            AudioSys.playTone(250, 0.2, 'triangle', 0.12);
+          }
+          renderStars();
+          qIdx++;
+          setTimeout(showNextQ, 1250);
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('quiz-modal').classList.add('show');
+    showNextQ();
+  }
+
+  function launchActual3DRace() {
     AudioSys.init(); AudioSys.stopMusic(); AudioSys.playClick();
     clearEntities();
     build3DTrack(selectedTrack);
@@ -1750,24 +2322,27 @@
       scene.add(kart.root);
       return {
         idx: i, name: r.name, emoji: r.emoji, color: r.color, racer: r, kart,
-        s: i * 5, lat: numPlayers === 2 ? (i === 0 ? -3.2 : 3.2) : 0,
+        s: i * 4, lat: numPlayers === 2 ? (i === 0 ? -3.4 : 3.4) : -2.6,
         speed: 0, maxSpeed: (58 + (r.speed - 75) * 0.55) * lvlCfg.speedMult,
         accelRate: 1.7 + (r.accel - 75) * 0.025,
-        lap: 1, totalDist: i * 5, steer: 0, visualSteer: 0, driftDir: 0, driftCharge: 0,
-        boostTimer: 0, starTimer: 0, spinTimer: 0, quizCooldown: 0,
+        lap: 1, totalDist: i * 4, steer: 0, visualSteer: 0, driftDir: 0, driftCharge: 0,
+        boostTimer: qualifyingBoost, starTimer: 0, spinTimer: 0, quizCooldown: 0,
         item: null, rouletteTimer: 0, itemLatch: false, finished: false, hasMoved: false,
         camPos: new THREE.Vector3(), camInit: false
       };
     });
 
+    // Real tight Mario Kart starting grid! Rivals are full-sized and right next to you!
     aiKarts = AI_ROSTER.map((ai, i) => {
       const kart = create3DKart(ai);
       scene.add(kart.root);
-      const startS = 14 + i * 11;
+      const row = Math.floor(i / 2);
+      const startS = 5.5 + row * 6.2 + (i % 2) * 2.4;
+      const startLat = (i % 2 === 0 ? 3.2 : -3.4);
       return {
         name: ai.name, emoji: ai.emoji, color: ai.color, kart,
-        s: startS, lat: (i % 2 === 0 ? -4.2 : 4.2),
-        speed: 0, baseSpeed: (50 + i * 2.1) * lvlCfg.speedMult,
+        s: startS, lat: startLat,
+        speed: 0, baseSpeed: (52 + i * 1.45) * lvlCfg.speedMult,
         lap: 1, totalDist: startS, spinTimer: 0, phase: i * 1.3
       };
     });
@@ -1779,8 +2354,8 @@
     placeAllKarts();
   }
 
-  document.getElementById('btn-start').onclick = startRace;
-  document.getElementById('btn-retry').onclick = startRace;
+  document.getElementById('btn-start').onclick = startQualifyingRound;
+  document.getElementById('btn-retry').onclick = startQualifyingRound;
   document.getElementById('btn-menu-back').onclick = backToMenu;
   document.getElementById('btn-finish-menu').onclick = backToMenu;
 
@@ -1798,16 +2373,11 @@
   function triggerQuiz(p) {
     state = 'quiz';
     AudioSys.setBgmState('quiz');
-    const lvlBank = questionBank[currentLevel] || questionBank.p34;
-    const allSubs = Object.keys(lvlBank).filter(k => lvlBank[k] && lvlBank[k].length);
-    const chosenSub = currentSubject === 'mixto' ? allSubs[Math.floor(Math.random() * allSubs.length)] : (lvlBank[currentSubject]?.length ? currentSubject : allSubs[0]);
-    const pool = lvlBank[chosenSub] || [];
-    let avail = pool.filter(it => !usedQuestions.has(it.q));
-    if (!avail.length) { usedQuestions.clear(); avail = pool; }
-    const qObj = avail[Math.floor(Math.random() * avail.length)];
-    usedQuestions.add(qObj.q); saveUsedQuestions();
+    document.getElementById('quiz-round-bar').style.display = 'none';
+    document.getElementById('quiz-actions').style.display = 'none';
+    const { qObj, chosenSub } = pickFreshQuestion(currentLevel, currentSubject);
 
-    document.getElementById('quiz-badge').textContent = `${LEVELS[currentLevel].label} • ${SUB_LABELS[chosenSub] || chosenSub}`;
+    document.getElementById('quiz-badge').textContent = `🌟 BONUS • ${LEVELS[currentLevel].label} • ${SUB_LABELS[chosenSub] || chosenSub}`;
     document.getElementById('quiz-who').textContent = `Turno: ${p.emoji} J${p.idx + 1}`;
     const visEl = document.getElementById('quiz-visual');
     if (qObj.vis) { visEl.textContent = qObj.vis; visEl.classList.add('show'); }
@@ -1832,7 +2402,7 @@
           btn.classList.add('ok');
           document.getElementById('quiz-feedback').textContent = '🎉 ¡GENIAL! ¡ESTRELLA INVENCIBLE + TURBO!';
           AudioSys.playWin();
-          p.starTimer = 5.5; p.boostTimer = 2.0;
+          p.starTimer = 6.0; p.boostTimer = 2.2;
         } else {
           btn.classList.add('bad');
           Array.from(optsEl.children).forEach(b => { if (b.textContent === qObj.a) b.classList.add('ok'); });
@@ -1840,12 +2410,12 @@
           AudioSys.playTone(260, 0.2, 'triangle', 0.12);
           p.boostTimer = 0.8;
         }
-        p.quizCooldown = 7.5;
+        p.quizCooldown = 18;
         setTimeout(() => {
           document.getElementById('quiz-modal').classList.remove('show');
           state = 'racing';
           AudioSys.setBgmState('race');
-        }, 1600);
+        }, 1450);
       };
       optsEl.appendChild(btn);
     });
@@ -1857,18 +2427,30 @@
     const it = p.item; p.item = null;
     document.getElementById('iemo-' + p.idx).textContent = '❔';
     document.getElementById('ibox-' + p.idx).classList.remove('ready');
-    if (it.id === 'shroom') { p.boostTimer = 1.8; AudioSys.playBoost(); showToast(`J${p.idx+1} 🍄 ¡TURBO!`); }
-    else if (it.id === 'star') { p.starTimer = 6.0; AudioSys.starMode = true; AudioSys.playBoost(); showToast(`J${p.idx+1} 🌟 ¡ESTRELLA!`); }
-    else if (it.id === 'shell') {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 14), new THREE.MeshStandardMaterial({ color: 0x2ee59d, emissive: 0x006633, roughness: 0.25 }));
+    if (it.id === 'shroom') {
+      p.boostTimer = 2.0; AudioSys.playBoost(); showToast(`J${p.idx+1} 🍄 ¡TURBO!`);
+    } else if (it.id === 'star') {
+      p.starTimer = 6.5; AudioSys.starMode = true; AudioSys.playBoost(); showToast(`J${p.idx+1} 🌟 ¡ESTRELLA INVENCIBLE!`);
+    } else if (it.id === 'lightning') {
+      AudioSys.playBoost(); AudioSys.playHit();
+      aiKarts.forEach(ai => { ai.spinTimer = 2.4; ai.speed *= 0.35; });
+      showToast(`J${p.idx+1} ⚡ ¡RAYO A TODOS LOS RIVALES!`);
+    } else if (it.id === 'shell' || it.id === 'bomb') {
+      const isBomb = it.id === 'bomb';
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(isBomb ? 1.45 : 1.25, 14, 14),
+        new THREE.MeshStandardMaterial({ color: isBomb ? 0xff2e54 : 0x2ee59d, emissive: isBomb ? 0xaa1100 : 0x006633, roughness: 0.2 })
+      );
       scene.add(m);
-      shells3D.push({ mesh: m, s: (p.s + 6) % trackLength, lat: p.lat, speed: p.maxSpeed * 1.85, life: 4.5 });
-      AudioSys.playTone(720, 0.12, 'square', 0.12, 300);
+      shells3D.push({ mesh: m, s: (p.s + 6.5) % trackLength, lat: p.lat, speed: p.maxSpeed * 1.9, life: 5.0, homing: true, blastRadius: isBomb ? 8.5 : 4.2 });
+      AudioSys.playTone(isBomb ? 520 : 720, 0.14, 'square', 0.13, 300);
+      showToast(isBomb ? `J${p.idx+1} 💣 ¡BOMBA LANZADA!` : `J${p.idx+1} 🐢 ¡CAPARAZÓN TELEDIRIGIDO!`);
     } else if (it.id === 'banana') {
-      const m = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0x664400 }));
+      const m = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0x664400 }));
       scene.add(m);
-      bananas3D.push({ mesh: m, s: (p.s - 5 + trackLength) % trackLength, lat: p.lat });
-      AudioSys.playTone(340, 0.1, 'triangle', 0.1);
+      bananas3D.push({ mesh: m, s: (p.s - 5.5 + trackLength) % trackLength, lat: p.lat });
+      AudioSys.playTone(340, 0.1, 'triangle', 0.11);
+      showToast(`J${p.idx+1} 🍌 ¡PLÁTANO EN PISTA!`);
     }
   }
 
@@ -1895,7 +2477,11 @@
     }
     const spinAmt = entity.speed * dt * 0.35;
     k.wheels.forEach(w => w.rotation.x += spinAmt);
-    if (isPlayer) k.frontPivots.forEach(fp => fp.rotation.y = -entity.visualSteer * 0.42);
+    if (isPlayer) {
+      k.frontPivots.forEach(fp => fp.rotation.y = -entity.visualSteer * 0.42);
+      if (k.steerWheel) k.steerWheel.rotation.z = -entity.visualSteer * 0.7;
+      if (k.headGrp) k.headGrp.rotation.y = -entity.visualSteer * 0.35;
+    }
 
     const boosting = isPlayer && (entity.boostTimer > 0 || entity.starTimer > 0);
     k.flameL.visible = boosting; k.flameR.visible = boosting;
@@ -2059,15 +2645,26 @@
         if (du < 0.012 && Math.abs(p.lat - bz.lat) < 3.6 && p.boostTimer < 0.8) { p.boostTimer = 1.25; AudioSys.playBoost(); }
       }
 
-      // Check 3D Item / Quiz Cubes
+      // Check 3D Item Cubes (Normal boxes = Mario Kart powers without pausing! Optional Golden Bonus Cube = 1 quick Turbo Quiz!)
       for (const bx of itemBoxObjs) {
         if (bx.cooldown > 0) continue;
         let du = Math.abs(pU - bx.u); if (du > 0.5) du = 1 - du;
-        if (du < 0.01 && Math.abs(p.lat - bx.lat) < 2.2) {
+        if (du < 0.011 && Math.abs(p.lat - bx.lat) < 2.5) {
           bx.cooldown = 4.5; bx.mesh.visible = false;
-          if (currentSubject !== 'libre' && p.quizCooldown <= 0) { triggerQuiz(p); return; }
-          else if (!p.item && p.rouletteTimer <= 0) { p.rouletteTimer = 1.1; AudioSys.playItemBox(); }
+          if (bx.isBonusQuiz && currentSubject !== 'libre' && p.quizCooldown <= 0) {
+            triggerQuiz(p); return;
+          } else if (!p.item && p.rouletteTimer <= 0) {
+            p.rouletteTimer = 0.9; AudioSys.playItemBox();
+          }
           break;
+        }
+      }
+
+      // Star Invincible ramming rivals!
+      if (p.starTimer > 0) {
+        for (const ai of aiKarts) {
+          let ds = Math.abs(ai.s - p.s); if (ds > trackLength / 2) ds = trackLength - ds;
+          if (ds < 4.5 && Math.abs(ai.lat - p.lat) < 3.4 && ai.spinTimer <= 0) { ai.spinTimer = 2.0; AudioSys.playHit(); }
         }
       }
 
@@ -2082,31 +2679,43 @@
       if (players.some(pl => pl.hasMoved)) gasHintEl.classList.remove('show');
     }
 
-    // Update AI Rivals
+    // Update AI Rivals (keep pack exciting and visible!)
     const leadDist = Math.max(...players.map(p => p.totalDist));
     for (const ai of aiKarts) {
       if (ai.spinTimer > 0) ai.spinTimer -= dt;
-      const rubber = Math.max(-6, Math.min(8, (leadDist - ai.totalDist) * 0.09));
-      const targetSpd = ai.spinTimer > 0 ? 12 : (ai.baseSpeed + rubber);
+      const rubber = Math.max(-10, Math.min(11, (leadDist - ai.totalDist) * 0.14));
+      const targetSpd = ai.spinTimer > 0 ? 10 : Math.max(18, ai.baseSpeed + rubber);
       ai.speed += (targetSpd - ai.speed) * dt * 2.1;
       ai.s += ai.speed * dt; ai.totalDist += ai.speed * dt;
       if (ai.s >= trackLength) { ai.s -= trackLength; ai.lap++; }
-      ai.lat = Math.max(-7.5, Math.min(7.5, ai.lat + Math.sin(raceTime * 0.9 + ai.phase) * dt * 2.2));
+      ai.lat = Math.max(-7.6, Math.min(7.6, ai.lat + Math.sin(raceTime * 0.9 + ai.phase) * dt * 2.2));
       placeKartOnTrack(ai, dt, false);
     }
 
-    // Update 3D Shells
+    // Update 3D Homing Shells & Bombs
     for (let i = shells3D.length - 1; i >= 0; i--) {
       const sh = shells3D[i];
       sh.s = (sh.s + sh.speed * dt) % trackLength; sh.life -= dt;
+      if (sh.homing) {
+        let bestAi = null, bestD = 999;
+        for (const ai of aiKarts) {
+          let ds = (ai.s - sh.s + trackLength) % trackLength;
+          if (ds > 0 && ds < 45 && ds < bestD) { bestD = ds; bestAi = ai; }
+        }
+        if (bestAi) sh.lat += (bestAi.lat - sh.lat) * Math.min(1, dt * 6.5);
+      }
       const fr = getTrackFrame(sh.s / trackLength);
       const pos = fr.pos.clone().addScaledVector(fr.right, sh.lat);
-      sh.mesh.position.set(pos.x, pos.y + 1.1, pos.z);
+      sh.mesh.position.set(pos.x, pos.y + 1.25, pos.z);
       sh.mesh.rotation.y += dt * 12;
       let hit = false;
       for (const ai of aiKarts) {
         let ds = Math.abs(ai.s - sh.s); if (ds > trackLength / 2) ds = trackLength - ds;
-        if (ds < 4.5 && Math.abs(ai.lat - sh.lat) < 3.2) { ai.spinTimer = 2.0; AudioSys.playHit(); hit = true; break; }
+        if (ds < sh.blastRadius && Math.abs(ai.lat - sh.lat) < sh.blastRadius * 0.85) {
+          ai.spinTimer = 2.4; ai.speed *= 0.35; AudioSys.playHit(); hit = true;
+          showToast(`💥 ¡IMPACTO A ${ai.name.toUpperCase()}!`);
+          if (sh.blastRadius < 6) break;
+        }
       }
       if (hit || sh.life <= 0) { scene.remove(sh.mesh); shells3D.splice(i, 1); }
     }
