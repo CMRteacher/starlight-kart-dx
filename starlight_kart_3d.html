@@ -248,6 +248,29 @@
   .pdi-btn.drift { background: linear-gradient(135deg, rgba(155,93,229,0.82), rgba(58,134,255,0.78)); }
   .pdi-btn.item { background: linear-gradient(135deg, rgba(255,212,59,0.88), rgba(255,159,28,0.82)); color: #111; }
 
+  /* ===== MODO DUELO PDI (2 EQUIPOS EN PIZARRA) ===== */
+  #pdi-duel-controls { position: absolute; inset: 0; pointer-events: none; z-index: 32; display: none; }
+  #pdi-duel-controls.active { display: block; }
+  .duel-half { position: absolute; bottom: 88px; width: 50%; padding: 0 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+  .duel-half.left { left: 0; }
+  .duel-half.right { right: 0; }
+  .duel-cluster { display: flex; gap: 8px; align-items: flex-end; pointer-events: auto; }
+  .duel-btn {
+    width: clamp(60px, 6.2vw, 84px); height: clamp(60px, 6.2vw, 84px);
+    border-radius: 20px; border: 3px solid rgba(255,255,255,0.7);
+    background: rgba(10, 16, 36, 0.78); backdrop-filter: blur(8px);
+    color: #fff; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(18px, 2vw, 26px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; touch-action: none; transition: transform 0.08s;
+  }
+  .duel-btn span.sub { font-family: 'Fredoka', sans-serif; font-size: 10px; font-weight: 700; }
+  .duel-btn.pressed { transform: scale(0.9); filter: brightness(1.3); }
+  .duel-btn.gas-p1 { background: linear-gradient(135deg, #00f5d4, #2ee59d); color: #071020; width: clamp(74px, 7.4vw, 96px); height: clamp(74px, 7.4vw, 96px); }
+  .duel-btn.gas-p2 { background: linear-gradient(135deg, #ff2e93, #ff8800); color: #fff; width: clamp(74px, 7.4vw, 96px); height: clamp(74px, 7.4vw, 96px); }
+  .duel-btn.item { background: linear-gradient(135deg, #ffd43b, #ff9f1c); color: #111; }
+  .pick-toggle-btn { background: rgba(0,245,212,0.2); border: 1.5px solid var(--neon-cyan); color: #fff; padding: 3px 10px; border-radius: 99px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .pick-toggle-btn.p2 { background: rgba(255,46,147,0.28); border-color: var(--neon-pink); }
+
   #gas-hint {
     position: absolute; bottom: 235px; left: 50%; transform: translateX(-50%);
     background: rgba(9, 13, 31, 0.9); border: 2.5px solid var(--neon-cyan);
@@ -377,7 +400,8 @@
           </div>
           <div class="seg-group" style="flex:0 0 auto;">
             <button class="seg-btn active" id="mode-1p">👤 1J</button>
-            <button class="seg-btn" id="mode-2p">👥 2J Dividida</button>
+            <button class="seg-btn" id="mode-2p">👥 2J Teclado</button>
+            <button class="seg-btn" id="mode-duel">⚔️ Duelo PDI (2 Equipos)</button>
           </div>
         </div>
         <div class="bar-row">
@@ -399,6 +423,7 @@
         <div class="panel">
           <div class="panel-title">
             <span>🏎️ Elige Piloto 3D AR (10 disponibles)</span>
+            <button class="pick-toggle-btn" id="btn-pick-who" style="display:none;">Eligiendo: 🔵 J1</button>
             <span id="racer-pick-hint" style="font-size:12px;color:#fff;opacity:0.85;">Toca para elegir</span>
           </div>
           <div class="racer-grid" id="racer-grid"></div>
@@ -441,6 +466,30 @@
       <button class="pdi-btn item" id="pdi-item">🎁<span class="sub">OBJETO</span></button>
       <button class="pdi-btn brake" id="pdi-brake">🛑<span class="sub">FRENO</span></button>
       <button class="pdi-btn gas" id="pdi-gas">🚀<span class="sub">GAS</span></button>
+    </div>
+  </div>
+
+  <!-- PDI DUEL 2-PLAYER MULTI-TOUCH CONTROLS (LEFT=J1, RIGHT=J2) -->
+  <div id="pdi-duel-controls">
+    <div class="duel-half left">
+      <div class="duel-cluster">
+        <button class="duel-btn" id="d1-left">⬅️</button>
+        <button class="duel-btn" id="d1-right">➡️</button>
+      </div>
+      <div class="duel-cluster">
+        <button class="duel-btn item" id="d1-item">🎁<span class="sub">J1</span></button>
+        <button class="duel-btn gas-p1" id="d1-gas">🚀<span class="sub">GAS J1</span></button>
+      </div>
+    </div>
+    <div class="duel-half right">
+      <div class="duel-cluster">
+        <button class="duel-btn" id="d2-left">⬅️</button>
+        <button class="duel-btn" id="d2-right">➡️</button>
+      </div>
+      <div class="duel-cluster">
+        <button class="duel-btn item" id="d2-item">🎁<span class="sub">J2</span></button>
+        <button class="duel-btn gas-p2" id="d2-gas">🚀<span class="sub">GAS J2</span></button>
+      </div>
     </div>
   </div>
 
@@ -572,7 +621,7 @@
   const AudioSys = {
     ctx: null, enabled: true, musicTimer: null, step: 0, tempo: 145, starMode: false,
     engOsc: null, engGain: null,
-    bgm: null, bgmReady: false, bgmUrl: './aventura_kart_ost.m4a', bgmTargetVol: 0.68,
+    bgm: null, bgmReady: false, bgmUrl: './aventura_real.mp3', bgmTargetVol: 0.68,
     init() {
       if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -582,7 +631,13 @@
         this.bgm.volume = this.bgmTargetVol;
         this.bgm.preload = 'auto';
         this.bgm.addEventListener('canplaythrough', () => { this.bgmReady = true; });
-        this.bgm.addEventListener('error', () => { this.bgmReady = false; });
+        this.bgm.addEventListener('error', () => {
+          if (this.bgmUrl === './aventura_real.mp3') {
+            this.bgmUrl = './aventura_kart_ost.m4a';
+            this.bgm.src = this.bgmUrl;
+            this.bgm.load();
+          } else { this.bgmReady = false; }
+        });
       }
     },
     setCustomMusic(file) {
@@ -1201,6 +1256,8 @@
   let currentLevel = 'infantil';
   let currentSubject = 'mixto';
   let numPlayers = 1;
+  let duelMode = false; // Modo Duelo PDI (2 equipos en pizarra táctil)
+  let activePickSlot = 1; // 1 = J1, 2 = J2 (for easy touch picking on PDI)
   let pdiMode = true; // Active by default for classroom PDI & touchscreens!
   let p1Racer = RACERS[0];
   let p2Racer = RACERS[1];
@@ -1774,6 +1831,7 @@
   const menuEl = document.getElementById('menu-screen');
   const hudEl = document.getElementById('hud');
   const pdiEl = document.getElementById('pdi-controls');
+  const pdiDuelEl = document.getElementById('pdi-duel-controls');
   const finishEl = document.getElementById('finish-screen');
   const countdownEl = document.getElementById('countdown');
   const toastEl = document.getElementById('toast-banner');
@@ -1809,12 +1867,21 @@
           <div class="stat-bar"><span>VEL</span><div class="stat-track"><div class="stat-fill" style="width:${r.speed}%;background:#ff4554"></div></div></div>
           <div class="stat-bar"><span>DER</span><div class="stat-track"><div class="stat-fill" style="width:${r.drift}%;background:#00f5d4"></div></div></div>
         </div>`;
-      card.onclick = () => { AudioSys.playTone(680, 0.05); p1Racer = r; renderMenu(); };
+      card.onclick = () => {
+        AudioSys.playTone(680, 0.05);
+        if (numPlayers === 2 && activePickSlot === 2) p2Racer = r;
+        else p1Racer = r;
+        renderMenu();
+      };
       card.oncontextmenu = e => { e.preventDefault(); if (numPlayers === 2) { AudioSys.playTone(760, 0.05); p2Racer = r; renderMenu(); } };
       rGrid.appendChild(card);
     });
 
-    document.getElementById('racer-pick-hint').textContent = numPlayers === 2 ? 'Clic izq: J1 • Clic der: J2' : 'Toca para elegir';
+    const pickBtn = document.getElementById('btn-pick-who');
+    pickBtn.style.display = numPlayers === 2 ? 'inline-block' : 'none';
+    pickBtn.textContent = activePickSlot === 1 ? 'Eligiendo: 🔵 J1 (toca para cambiar)' : 'Eligiendo: 🔴 J2 (toca para cambiar)';
+    pickBtn.classList.toggle('p2', activePickSlot === 2);
+    document.getElementById('racer-pick-hint').style.display = numPlayers === 2 ? 'none' : 'inline';
 
     const tList = document.getElementById('track-list');
     tList.innerHTML = '';
@@ -1833,10 +1900,15 @@
     });
 
     const help = document.getElementById('controls-help');
-    help.innerHTML = numPlayers === 1
-      ? `<span class="key-chip" style="border:1px solid var(--neon-cyan)">⬆️ / W / 🚀 PDI: Acelerar</span><span class="key-chip">⬇️ / S: Frenar</span><span class="key-chip">⬅️ ➡️ / A D: Girar</span><span class="key-chip">Espacio / 🌀: Derrape</span><span class="key-chip">E / 🎁: Objeto</span><span class="key-chip">🎮 Mando OK</span>`
-      : `<span class="key-chip" style="border:1px solid var(--neon-cyan)">J1: W/S Gas • A/D Girar • Shift Derrape • E Obj</span><span class="key-chip" style="border:1px solid var(--neon-pink)">J2: ⬆️/⬇️ Gas • ⬅️/➡️ Girar • Espacio Derrape • Enter Obj</span>`;
+    const ccNote = `<span class="key-chip" style="opacity:0.78;font-size:11px;">🎵 "Adventures in Adventureland" Kevin MacLeod (CC BY 4.0)</span>`;
+    help.innerHTML = duelMode
+      ? `<span class="key-chip" style="border:1px solid var(--neon-cyan)">⚔️ DUELO PDI: Izquierda = 🔵 J1 • Derecha = 🔴 J2 (Multi-táctil en Pizarra + Teclado/Mando)</span>${ccNote}`
+      : numPlayers === 1
+      ? `<span class="key-chip" style="border:1px solid var(--neon-cyan)">⬆️ / W / 🚀 PDI: Acelerar</span><span class="key-chip">⬅️ ➡️ / A D: Girar</span><span class="key-chip">Espacio / 🌀: Derrape</span><span class="key-chip">E / 🎁: Objeto</span><span class="key-chip">🎮 Mando OK</span>${ccNote}`
+      : `<span class="key-chip" style="border:1px solid var(--neon-cyan)">J1: W/S Gas • A/D Girar • E Obj</span><span class="key-chip" style="border:1px solid var(--neon-pink)">J2: ⬆️/⬇️ Gas • ⬅️/➡️ Girar • Enter Obj</span>${ccNote}`;
   }
+
+  document.getElementById('btn-pick-who').onclick = () => { activePickSlot = activePickSlot === 1 ? 2 : 1; renderMenu(); };
 
   // Level & Subject selectors
   document.querySelectorAll('[data-lvl]').forEach(btn => {
@@ -1855,11 +1927,13 @@
       if (currentSubject === 'universo') { selectedTrack = TRACKS[3]; renderMenu(); }
     };
   });
-  document.getElementById('mode-1p').onclick = () => { numPlayers = 1; syncPlayersBtns(); renderMenu(); onResize(); };
-  document.getElementById('mode-2p').onclick = () => { numPlayers = 2; syncPlayersBtns(); renderMenu(); onResize(); };
+  document.getElementById('mode-1p').onclick = () => { numPlayers = 1; duelMode = false; activePickSlot = 1; syncPlayersBtns(); renderMenu(); onResize(); };
+  document.getElementById('mode-2p').onclick = () => { numPlayers = 2; duelMode = false; syncPlayersBtns(); renderMenu(); onResize(); };
+  document.getElementById('mode-duel').onclick = () => { numPlayers = 2; duelMode = true; pdiMode = true; syncPlayersBtns(); syncPDI(); renderMenu(); onResize(); };
   function syncPlayersBtns() {
     document.getElementById('mode-1p').classList.toggle('active', numPlayers === 1);
-    document.getElementById('mode-2p').classList.toggle('active', numPlayers === 2);
+    document.getElementById('mode-2p').classList.toggle('active', numPlayers === 2 && !duelMode);
+    document.getElementById('mode-duel').classList.toggle('active-gold', duelMode);
   }
 
   // PDI Mode Toggle
@@ -1868,7 +1942,9 @@
     document.getElementById('btn-pdi').classList.toggle('active-gold', pdiMode);
     document.getElementById('btn-hud-pdi').textContent = pdiMode ? '🖥️ PDI: ON' : '🖥️ PDI: OFF';
     document.getElementById('btn-hud-pdi').classList.toggle('on', pdiMode);
-    pdiEl.classList.toggle('active', pdiMode && (state === 'countdown' || state === 'racing') && numPlayers === 1);
+    const inRace = (state === 'countdown' || state === 'racing');
+    pdiEl.classList.toggle('active', pdiMode && inRace && numPlayers === 1);
+    pdiDuelEl.classList.toggle('active', pdiMode && inRace && duelMode);
   }
   document.getElementById('btn-pdi').onclick = () => { pdiMode = !pdiMode; syncPDI(); };
   document.getElementById('btn-hud-pdi').onclick = () => { pdiMode = !pdiMode; syncPDI(); };
@@ -2078,10 +2154,12 @@
   window.addEventListener('keyup', e => downKeys.delete(e.code));
 
   const pdiState = { up: false, down: false, left: false, right: false, drift: false, item: false };
-  function bindPdiBtn(id, key) {
+  const pdiD1 = { up: false, left: false, right: false, item: false };
+  const pdiD2 = { up: false, left: false, right: false, item: false };
+  function bindPdiBtn(id, key, target = pdiState) {
     const el = document.getElementById(id);
-    const onDown = e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); pdiState[key] = true; el.classList.add('pressed'); };
-    const onUp = e => { e.preventDefault(); pdiState[key] = false; el.classList.remove('pressed'); };
+    const onDown = e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); target[key] = true; el.classList.add('pressed'); };
+    const onUp = e => { e.preventDefault(); target[key] = false; el.classList.remove('pressed'); };
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointercancel', onUp);
@@ -2093,6 +2171,8 @@
   bindPdiBtn('pdi-right', 'right');
   bindPdiBtn('pdi-drift', 'drift');
   bindPdiBtn('pdi-item', 'item');
+  bindPdiBtn('d1-gas', 'up', pdiD1); bindPdiBtn('d1-left', 'left', pdiD1); bindPdiBtn('d1-right', 'right', pdiD1); bindPdiBtn('d1-item', 'item', pdiD1);
+  bindPdiBtn('d2-gas', 'up', pdiD2); bindPdiBtn('d2-left', 'left', pdiD2); bindPdiBtn('d2-right', 'right', pdiD2); bindPdiBtn('d2-item', 'item', pdiD2);
 
   function getPlayerInput(idx) {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -2110,21 +2190,21 @@
       };
     } else if (idx === 0) {
       return {
-        up: downKeys.has('KeyW') || gpGas,
+        up: downKeys.has('KeyW') || gpGas || pdiD1.up,
         down: downKeys.has('KeyS') || gpBrake,
-        left: downKeys.has('KeyA') || (gp && (gp.axes[0] < -0.22 || gp.buttons[14]?.pressed)),
-        right: downKeys.has('KeyD') || (gp && (gp.axes[0] > 0.22 || gp.buttons[15]?.pressed)),
+        left: downKeys.has('KeyA') || (gp && (gp.axes[0] < -0.22 || gp.buttons[14]?.pressed)) || pdiD1.left,
+        right: downKeys.has('KeyD') || (gp && (gp.axes[0] > 0.22 || gp.buttons[15]?.pressed)) || pdiD1.right,
         drift: downKeys.has('ShiftLeft') || downKeys.has('KeyQ') || (gp && gp.buttons[5]?.pressed),
-        item: downKeys.has('KeyE') || (gp && gp.buttons[4]?.pressed)
+        item: downKeys.has('KeyE') || (gp && gp.buttons[4]?.pressed) || pdiD1.item
       };
     } else {
       return {
-        up: downKeys.has('ArrowUp') || gpGas,
+        up: downKeys.has('ArrowUp') || gpGas || pdiD2.up,
         down: downKeys.has('ArrowDown') || gpBrake,
-        left: downKeys.has('ArrowLeft') || (gp && (gp.axes[0] < -0.22 || gp.buttons[14]?.pressed)),
-        right: downKeys.has('ArrowRight') || (gp && (gp.axes[0] > 0.22 || gp.buttons[15]?.pressed)),
+        left: downKeys.has('ArrowLeft') || (gp && (gp.axes[0] < -0.22 || gp.buttons[14]?.pressed)) || pdiD2.left,
+        right: downKeys.has('ArrowRight') || (gp && (gp.axes[0] > 0.22 || gp.buttons[15]?.pressed)) || pdiD2.right,
         drift: downKeys.has('Space') || downKeys.has('ShiftRight') || downKeys.has('KeyM') || (gp && gp.buttons[5]?.pressed),
-        item: downKeys.has('Enter') || downKeys.has('KeyL') || (gp && gp.buttons[4]?.pressed)
+        item: downKeys.has('Enter') || downKeys.has('KeyL') || (gp && gp.buttons[4]?.pressed) || pdiD2.item
       };
     }
   }
@@ -2192,19 +2272,20 @@
     return { qObj, chosenSub };
   }
 
-  // Pre-race 5-Question Qualifying Round (Must pass >= 3/5 to race!)
-  let qualifyingBoost = 0;
+  // Pre-race Qualifying Round (5Q Solo: >=3/5 to race | 6Q Modo Duelo PDI: 3 para J1 vs 3 para J2!)
+  let qualifyingBoost = [0, 0];
   function startQualifyingRound() {
     AudioSys.init(); AudioSys.playClick();
-    if (currentSubject === 'libre') { qualifyingBoost = 0; launchActual3DRace(); return; }
+    if (currentSubject === 'libre') { qualifyingBoost = [0, 0]; launchActual3DRace(); return; }
 
     menuEl.classList.add('hidden');
     finishEl.classList.remove('show');
     AudioSys.setBgmState('quiz');
     state = 'quiz';
 
-    const TOTAL_Q = 5, MIN_PASS = 3;
-    let qIdx = 0, correctCount = 0;
+    const TOTAL_Q = duelMode ? 6 : 5;
+    const MIN_PASS = 3;
+    let qIdx = 0, correctCount = 0, p1Pts = 0, p2Pts = 0;
     const results = [];
     const roundBar = document.getElementById('quiz-round-bar');
     const starsEl = document.getElementById('quiz-stars');
@@ -2218,8 +2299,13 @@
         html += i < results.length ? (results[i] ? '⭐' : '❌') : '⚪';
       }
       starsEl.innerHTML = html;
-      document.getElementById('quiz-round-step').textContent = `🏁 Clasificación: Pregunta ${Math.min(qIdx + 1, TOTAL_Q)} / ${TOTAL_Q}`;
-      document.getElementById('quiz-round-goal').textContent = `Aciertos: ${correctCount}/${TOTAL_Q} (mín. ${MIN_PASS})`;
+      if (duelMode) {
+        document.getElementById('quiz-round-step').textContent = `⚔️ Duelo PDI: Pregunta ${Math.min(qIdx + 1, TOTAL_Q)} / ${TOTAL_Q}`;
+        document.getElementById('quiz-round-goal').textContent = `🔵 J1: ${p1Pts} pts  ⚔️  🔴 J2: ${p2Pts} pts`;
+      } else {
+        document.getElementById('quiz-round-step').textContent = `🏁 Clasificación: Pregunta ${Math.min(qIdx + 1, TOTAL_Q)} / ${TOTAL_Q}`;
+        document.getElementById('quiz-round-goal').textContent = `Aciertos: ${correctCount}/${TOTAL_Q} (mín. ${MIN_PASS})`;
+      }
     }
 
     function showNextQ() {
@@ -2230,11 +2316,18 @@
         document.getElementById('quiz-opts').innerHTML = '';
         actionsEl.style.display = 'flex';
         if (passed) {
-          qualifyingBoost = correctCount === 5 ? 1.8 : correctCount === 4 ? 1.1 : 0;
+          if (duelMode) {
+            qualifyingBoost = [p1Pts >= p2Pts ? 1.8 : 0.4, p2Pts >= p1Pts ? 1.8 : 0.4];
+            const leader = p1Pts > p2Pts ? '🔵 ¡J1 sale con SUPER TURBO!' : p2Pts > p1Pts ? '🔴 ¡J2 sale con SUPER TURBO!' : '⚡ ¡EMPATE! ¡Ambos salen con TURBO!';
+            document.getElementById('quiz-q').textContent = `⚔️ Duelo Clasificatorio: 🔵 J1 (${p1Pts}) vs 🔴 J2 (${p2Pts}) — ${leader}`;
+          } else {
+            const b = correctCount === 5 ? 1.8 : correctCount === 4 ? 1.1 : 0;
+            qualifyingBoost = [b, b];
+            document.getElementById('quiz-q').textContent = correctCount === 5
+              ? `🏆 ¡${correctCount}/5 PERFECTO! ¡Clasificado con SALIDA SUPER TURBO!`
+              : `🎉 ¡${correctCount}/5 SUPERADO! ¡Listo para correr en 3D!`;
+          }
           AudioSys.playWin();
-          document.getElementById('quiz-q').textContent = correctCount === 5
-            ? `🏆 ¡${correctCount}/5 PERFECTO! ¡Clasificado con SALIDA SUPER TURBO!`
-            : `🎉 ¡${correctCount}/5 SUPERADO! ¡Listo para correr en 3D!`;
           document.getElementById('quiz-feedback').textContent = 'En pista recoge cajas ? para lanzar habilidades y obstáculos a tus rivales.';
           actionsEl.innerHTML = `<button class="start-btn" id="btn-go-track">🏎️ ¡EMPEZAR CARRERA 3D! 🚀</button>`;
           document.getElementById('btn-go-track').onclick = () => {
@@ -2245,9 +2338,9 @@
         } else {
           AudioSys.playHit();
           document.getElementById('quiz-q').textContent = `💪 Has acertado ${correctCount} de ${TOTAL_Q} (necesitas al menos ${MIN_PASS} para correr)`;
-          document.getElementById('quiz-feedback').textContent = '¡No pasa nada! Prueba otra ronda con 5 preguntas nuevas sin repetir.';
+          document.getElementById('quiz-feedback').textContent = '¡No pasa nada! Prueba otra ronda con preguntas nuevas sin repetir.';
           actionsEl.innerHTML = `
-            <button class="start-btn" id="btn-retry-round">🔄 Nueva Ronda (5 preguntas nuevas)</button>
+            <button class="start-btn" id="btn-retry-round">🔄 Nueva Ronda (preguntas nuevas)</button>
             <button class="pill-btn" id="btn-cancel-round" style="padding:13px 24px;font-size:16px;">🏠 Menú</button>`;
           document.getElementById('btn-retry-round').onclick = () => startQualifyingRound();
           document.getElementById('btn-cancel-round').onclick = () => {
@@ -2260,9 +2353,12 @@
       }
 
       renderStars();
+      const isP1Turn = !duelMode || (qIdx % 2 === 0);
       const { qObj, chosenSub } = pickFreshQuestion(currentLevel, currentSubject);
       document.getElementById('quiz-badge').textContent = `${LEVELS[currentLevel].label} • ${SUB_LABELS[chosenSub] || chosenSub}`;
-      document.getElementById('quiz-who').textContent = `Ronda Clasificatoria`;
+      document.getElementById('quiz-who').textContent = duelMode
+        ? (isP1Turn ? `🔵 TURNO EQUIPO J1 (${p1Racer.name})` : `🔴 TURNO EQUIPO J2 (${p2Racer.name})`)
+        : `Ronda Clasificatoria`;
       const visEl = document.getElementById('quiz-visual');
       if (qObj.vis) { visEl.textContent = qObj.vis; visEl.classList.add('show'); }
       else { visEl.textContent = ''; visEl.classList.remove('show'); }
@@ -2285,6 +2381,7 @@
           if (opt === qObj.a) {
             btn.classList.add('ok');
             correctCount++; results.push(true);
+            if (duelMode) { if (isP1Turn) p1Pts++; else p2Pts++; }
             document.getElementById('quiz-feedback').textContent = '✅ ¡CORRECTO! +1 estrella';
             AudioSys.playItemBox();
           } else {
@@ -2326,7 +2423,7 @@
         speed: 0, maxSpeed: (58 + (r.speed - 75) * 0.55) * lvlCfg.speedMult,
         accelRate: 1.7 + (r.accel - 75) * 0.025,
         lap: 1, totalDist: i * 4, steer: 0, visualSteer: 0, driftDir: 0, driftCharge: 0,
-        boostTimer: qualifyingBoost, starTimer: 0, spinTimer: 0, quizCooldown: 0,
+        boostTimer: qualifyingBoost[i] || 0, starTimer: 0, spinTimer: 0, quizCooldown: 0,
         item: null, rouletteTimer: 0, itemLatch: false, finished: false, hasMoved: false,
         camPos: new THREE.Vector3(), camInit: false
       };
@@ -2362,7 +2459,7 @@
   function backToMenu() {
     state = 'menu'; AudioSys.stopEngine();
     if (AudioSys.enabled) AudioSys.startMusic('menu');
-    hudEl.classList.remove('active'); pdiEl.classList.remove('active');
+    hudEl.classList.remove('active'); pdiEl.classList.remove('active'); pdiDuelEl.classList.remove('active');
     finishEl.classList.remove('show'); document.getElementById('quiz-modal').classList.remove('show');
     gasHintEl.classList.remove('show'); countdownEl.textContent = ''; menuEl.classList.remove('hidden');
   }
@@ -2749,12 +2846,17 @@
 
   function finishRace() {
     state = 'finished'; AudioSys.stopMusic(); AudioSys.stopEngine(); AudioSys.playWin();
-    gasHintEl.classList.remove('show'); pdiEl.classList.remove('active');
+    gasHintEl.classList.remove('show'); pdiEl.classList.remove('active'); pdiDuelEl.classList.remove('active');
     const all = [
-      ...players.map(p => ({ name: `${p.name} (J${p.idx+1})`, emoji: p.emoji, dist: p.totalDist, me: true })),
+      ...players.map(p => ({ name: `${p.name} (J${p.idx+1})`, emoji: p.emoji, dist: p.totalDist, me: true, idx: p.idx })),
       ...aiKarts.map(a => ({ name: a.name, emoji: a.emoji, dist: a.totalDist, me: false }))
     ].sort((a, b) => b.dist - a.dist);
-    document.getElementById('finish-title').textContent = `🏆 ¡${all[0].emoji} ${all[0].name} GANA!`;
+    if (duelMode && players.length === 2) {
+      const winner = players[0].totalDist >= players[1].totalDist ? `🔵 EQUIPO J1 (${players[0].name})` : `🔴 EQUIPO J2 (${players[1].name})`;
+      document.getElementById('finish-title').textContent = `⚔️🏆 ¡${winner} GANA EL DUELO!`;
+    } else {
+      document.getElementById('finish-title').textContent = `🏆 ¡${all[0].emoji} ${all[0].name} GANA!`;
+    }
     document.getElementById('results-card').innerHTML = all.map((r, i) => `
       <div class="res-row ${r.me ? 'me' : ''}"><span>${i + 1}º &nbsp; ${r.emoji} ${r.name}</span><span>${i === 0 ? '👑' : ''}</span></div>`).join('');
     finishEl.classList.add('show');
