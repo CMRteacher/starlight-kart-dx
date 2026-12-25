@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>STARLIGHT KART 3D AR • Infantil & Primaria • Modo PDI</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#070b1a">
@@ -27,9 +27,27 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  html, body { width: 100vw; height: 100vh; overflow: hidden; background: #040712; color: #fff; font-family: 'Fredoka', system-ui, -apple-system, sans-serif; touch-action: none; }
+  html, body { width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: #040712; color: #fff; font-family: 'Fredoka', system-ui, -apple-system, sans-serif; touch-action: none; }
 
-  #game-shell { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #050918; }
+  #game-shell { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: #050918; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .fs-check-label {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    background: rgba(0,245,212,0.14); border: 2px solid rgba(0,245,212,0.45);
+    padding: 7px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700; min-height: 40px;
+  }
+  .fs-check-label input { width: 18px; height: 18px; accent-color: var(--neon-cyan); cursor: pointer; }
+  @media (max-width: 760px) {
+    .pdi-pad-left { left: 10px; bottom: 72px; gap: 8px; }
+    .pdi-pad-right { right: 10px; bottom: 72px; gap: 8px; }
+    .pdi-btn { width: 64px; height: 64px; border-radius: 18px; font-size: 20px; }
+    .pdi-btn.gas { width: 78px; height: 78px; }
+    .duel-half { bottom: 62px; padding: 0 6px; }
+    .duel-btn { width: 50px; height: 50px; border-radius: 14px; font-size: 16px; }
+    .duel-btn.gas-p1, .duel-btn.gas-p2 { width: 60px; height: 60px; }
+    .racer-grid { grid-template-columns: 1fr; max-height: 240px; }
+    .menu-footer { padding: 8px 12px; }
+    .start-btn { font-size: 18px; padding: 11px 24px; width: 100%; }
+  }
 
   /* Live AR Camera Behind Transparent WebGL Canvas */
   video#ar-cam {
@@ -379,10 +397,14 @@
           <div class="main-logo">STARLIGHT KART 3D</div>
         </div>
         <div class="top-pills">
-          <button class="pill-btn active-gold" id="btn-pdi">🖥️ Modo PDI: ON</button>
+          <button class="pill-btn active-gold" id="btn-pdi">🖥️ Modo PDI / Táctil: ON</button>
+          <label class="fs-check-label" title="Abrir automáticamente a pantalla completa en Móvil, Tablet, PDI u Ordenador">
+            <input type="checkbox" id="chk-auto-fs" checked>
+            <span>⛶ Pantalla completa al jugar</span>
+          </label>
+          <button class="pill-btn" id="btn-fs">⛶ Pantalla Completa</button>
           <button class="pill-btn" id="btn-install" style="border-color:var(--neon-cyan);color:var(--neon-cyan);">📲 Instalar App</button>
           <button class="pill-btn" id="btn-ar">📸 Realidad Aumentada: OFF</button>
-          <button class="pill-btn" id="btn-fs">⛶ Pantalla Completa</button>
           <button class="pill-btn" id="btn-profe">👩‍🏫 Panel Profe</button>
           <button class="pill-btn active" id="btn-sound">🔊 Sonido: ON</button>
         </div>
@@ -1841,6 +1863,7 @@
     if (bootEl.classList.contains('hide')) return;
     AudioSys.playClick();
     AudioSys.startMusic('menu');
+    if (autoFullscreen) enterFullscreen();
     bootEl.classList.add('hide');
   }
   bootEl.addEventListener('pointerdown', dismissBoot);
@@ -1949,11 +1972,63 @@
   document.getElementById('btn-pdi').onclick = () => { pdiMode = !pdiMode; syncPDI(); };
   document.getElementById('btn-hud-pdi').onclick = () => { pdiMode = !pdiMode; syncPDI(); };
 
-  // Fullscreen Toggle (great for PDI!)
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
+  // Cross-Device Fullscreen (PC, Mac, PDI, Android Tablet/Mobile & iPad/iPhone Safari!)
+  const chkAutoFs = document.getElementById('chk-auto-fs');
+  let autoFullscreen = JSON.parse(localStorage.getItem('sk3d_auto_fs') ?? 'true');
+  chkAutoFs.checked = autoFullscreen;
+  chkAutoFs.onchange = () => {
+    autoFullscreen = chkAutoFs.checked;
+    localStorage.setItem('sk3d_auto_fs', JSON.stringify(autoFullscreen));
+    if (autoFullscreen) enterFullscreen();
+  };
+
+  function getFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
   }
+  async function enterFullscreen() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (req) {
+      try {
+        await req.call(el, { navigationUI: 'hide' });
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+        return true;
+      } catch {}
+    }
+    // iPhone Safari fallback: collapse browser bar + resize viewport
+    window.scrollTo(0, 1);
+    onResize();
+    return false;
+  }
+  async function exitFullscreen() {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    if (ex && getFsElement()) { try { await ex.call(document); } catch {} }
+  }
+  async function toggleFullscreen() {
+    AudioSys.playClick();
+    if (!getFsElement()) {
+      const ok = await enterFullscreen();
+      if (!ok && /iPhone|iPod/i.test(navigator.userAgent)) {
+        showToast('📲 En iPhone pulsa "Instalar App" para pantalla completa total');
+      }
+    } else {
+      await exitFullscreen();
+    }
+    syncFullscreenUI();
+  }
+  function syncFullscreenUI() {
+    const isFs = !!getFsElement();
+    const bM = document.getElementById('btn-fs'), bH = document.getElementById('btn-hud-fs');
+    bM.textContent = isFs ? '✕ Salir Pantalla Completa' : '⛶ Pantalla Completa';
+    bM.classList.toggle('active', isFs);
+    bH.textContent = isFs ? '✕ Salir' : '⛶';
+    bH.classList.toggle('on', isFs);
+    setTimeout(onResize, 120);
+  }
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
   document.getElementById('btn-fs').onclick = toggleFullscreen;
   document.getElementById('btn-hud-fs').onclick = toggleFullscreen;
 
@@ -2276,6 +2351,7 @@
   let qualifyingBoost = [0, 0];
   function startQualifyingRound() {
     AudioSys.init(); AudioSys.playClick();
+    if (autoFullscreen && !getFsElement()) enterFullscreen();
     if (currentSubject === 'libre') { qualifyingBoost = [0, 0]; launchActual3DRace(); return; }
 
     menuEl.classList.add('hidden');
