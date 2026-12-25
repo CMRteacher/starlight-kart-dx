@@ -1,11 +1,11 @@
-const CACHE_NAME = 'starlight-kart-3d-v2';
+const CACHE_NAME = 'starlight-kart-3d-v3';
 const CORE_ASSETS = [
   './starlight_kart_3d.html',
   './manifest.webmanifest',
   './profeperdia_logo.jpg',
   './icon-192.png',
   './icon-512.png',
-  './aventura_kart_ost.m4a',
+  './aventura_real.mp3',
   'https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js'
 ];
 
