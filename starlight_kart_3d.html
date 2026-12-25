@@ -460,7 +460,7 @@
 
     <div class="menu-footer">
       <div class="controls-help" id="controls-help"></div>
-      <button class="start-btn" id="btn-start">¡A CORRER EN 3D! 🚀</button>
+      <button class="start-btn" id="btn-start">¡A CORRER! 🚀</button>
     </div>
   </div>
 
@@ -1402,6 +1402,49 @@
   }
   const checkerTex = makeCheckerTex();
 
+  function makeBoostPadTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+    const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, 512);
+    bg.addColorStop(0, '#00f5d4'); bg.addColorStop(0.5, '#3a86ff'); bg.addColorStop(1, '#ff2e93');
+    g.fillStyle = bg; g.fillRect(0, 0, 256, 512);
+    g.fillStyle = '#ffffff';
+    for (let y = 40; y < 480; y += 110) {
+      g.beginPath(); g.moveTo(128, y); g.lineTo(230, y + 68); g.lineTo(192, y + 68); g.lineTo(128, y + 26); g.lineTo(64, y + 68); g.lineTo(26, y + 68); g.closePath(); g.fill();
+    }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  const boostPadTex = makeBoostPadTex();
+
+  function makeGroundTex(hexColor) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#' + hexColor.toString(16).padStart(6, '0');
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1800; i++) {
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.09)';
+      g.fillRect(Math.random() * 256, Math.random() * 256, 4, 4);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(90, 90);
+    return t;
+  }
+
+  function makeSkyDomeTex(topHex, botHex) {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#' + topHex.toString(16).padStart(6, '0'));
+    grad.addColorStop(0.55, '#' + botHex.toString(16).padStart(6, '0'));
+    grad.addColorStop(1, '#' + botHex.toString(16).padStart(6, '0'));
+    g.fillStyle = grad; g.fillRect(0, 0, 32, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
+  let startLights = [];
+  let skyClouds = [];
+  let smokeParticles = [];
+
   // World Group & Track Geometry
   let worldGroup = new THREE.Group();
   scene.add(worldGroup);
@@ -1427,12 +1470,41 @@
     scene.remove(worldGroup);
     worldGroup = new THREE.Group();
     scene.add(worldGroup);
-    boostZones = []; itemBoxObjs = []; minimapPts = [];
+    boostZones = []; itemBoxObjs = []; minimapPts = []; startLights = []; skyClouds = []; smokeParticles = [];
 
-    // Sky & Fog (transparent if AR camera is ON)
+    // Realistic Sky Dome + Sun + 3D Clouds (hidden when AR camera is active)
     if (!arStream) {
       renderer.setClearColor(track.skyHex, 1);
-      scene.fog = new THREE.FogExp2(track.fogHex, track.space ? 0.0014 : 0.0022);
+      scene.fog = new THREE.FogExp2(track.fogHex, track.space ? 0.0012 : 0.0019);
+      const skyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(620, 24, 16),
+        new THREE.MeshBasicMaterial({ map: makeSkyDomeTex(track.skyHex, track.fogHex), side: THREE.BackSide, fog: false })
+      );
+      worldGroup.add(skyDome);
+      if (!track.space) {
+        // Glowing Sun
+        const sunMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(24, 16, 16),
+          new THREE.MeshBasicMaterial({ color: track.id === 'neon' ? 0xff5e7e : 0xfff3b0, fog: false })
+        );
+        sunMesh.position.set(220, 155, -360);
+        worldGroup.add(sunMesh);
+        // Drifting 3D Fluffy Clouds
+        const clMat = new THREE.MeshStandardMaterial({ color: track.id === 'neon' ? 0xff99c8 : 0xffffff, roughness: 0.95, transparent: true, opacity: 0.9 });
+        for (let ci = 0; ci < 16; ci++) {
+          const cl = new THREE.Group();
+          const cx = (Math.random() - 0.5) * 650, cy = 58 + Math.random() * 48, cz = (Math.random() - 0.5) * 650;
+          cl.position.set(cx, cy, cz);
+          for (let p = 0; p < 3; p++) {
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(7 + Math.random() * 5, 10, 10), clMat);
+            puff.position.set((p - 1) * 7, Math.random() * 2.5, (Math.random() - 0.5) * 4);
+            puff.scale.set(1.3, 0.72, 1.0);
+            cl.add(puff);
+          }
+          worldGroup.add(cl);
+          skyClouds.push(cl);
+        }
+      }
     } else {
       renderer.setClearColor(0x000000, 0);
       scene.fog = null;
@@ -1483,14 +1555,37 @@
     deckMesh.position.y = -0.35;
     worldGroup.add(deckMesh);
 
-    // Ground Plane (when not space & not AR)
+    // Textured Ground Plane (when not space & not AR)
     if (track.groundHex !== null && !arStream) {
       const gMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(1600, 1600),
-        new THREE.MeshStandardMaterial({ color: track.groundHex, roughness: 0.95 })
+        new THREE.MeshStandardMaterial({ map: makeGroundTex(track.groundHex), roughness: 0.94 })
       );
       gMesh.rotation.x = -Math.PI / 2; gMesh.position.y = -11; gMesh.receiveShadow = true;
       worldGroup.add(gMesh);
+    }
+
+    // 3D Roadside Metallic Guardrails along both edges of the track!
+    const railMat = new THREE.MeshStandardMaterial({ color: track.space || track.id === 'neon' ? 0x00f5d4 : 0xdde5f0, metalness: 0.65, roughness: 0.3 });
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x3b4459, metalness: 0.5, roughness: 0.5 });
+    const railSegs = 90;
+    for (let i = 0; i < railSegs; i++) {
+      const fr1 = getTrackFrame(i / railSegs);
+      const fr2 = getTrackFrame((i + 1) / railSegs);
+      [-1, 1].forEach(side => {
+        const p1 = fr1.pos.clone().addScaledVector(fr1.right, side * (ROAD_HALF_W + 1.05));
+        const p2 = fr2.pos.clone().addScaledVector(fr2.right, side * (ROAD_HALF_W + 1.05));
+        const len = p1.distanceTo(p2);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, len + 0.12), railMat);
+        rail.position.copy(p1).lerp(p2, 0.5); rail.position.y += 1.05;
+        rail.lookAt(p2.x, p2.y + 1.05, p2.z);
+        worldGroup.add(rail);
+        if (i % 2 === 0) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.35, 6), postMat);
+          post.position.set(p1.x, p1.y + 0.65, p1.z);
+          worldGroup.add(post);
+        }
+      });
     }
 
     // Starfield for space / neon tracks
@@ -1527,14 +1622,25 @@
     const banner = new THREE.Mesh(new THREE.BoxGeometry(ROAD_HALF_W * 2 + 4, 2.8, 1.4), new THREE.MeshBasicMaterial({ map: checkerTex }));
     banner.position.set(0, 13.2, 0);
     gantry.add(pL, pR, banner);
+    // Real Mario Kart 3-2-1 Traffic Light Pods hanging under the start gantry!
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.0, 1.5), new THREE.MeshStandardMaterial({ color: 0x161b2e, roughness: 0.4 }));
+    housing.position.set(0, 10.6, 0);
+    gantry.add(housing);
+    [-2.0, 0, 2.0].forEach(lx => {
+      const bulbMat = new THREE.MeshStandardMaterial({ color: 0x222638, emissive: 0x000000, roughness: 0.2 });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 12), bulbMat);
+      bulb.position.set(lx, 10.6, -0.75);
+      gantry.add(bulb);
+      startLights.push(bulbMat);
+    });
     // Start stripe on road
     const strip = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF_W * 1.9, 4.5), new THREE.MeshBasicMaterial({ map: checkerTex }));
     strip.rotation.x = -Math.PI / 2; strip.position.set(0, 0.16, 0);
     gantry.add(strip);
     worldGroup.add(gantry);
 
-    // Boost Pads (6 around circuit)
-    const boostMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4, side: THREE.DoubleSide });
+    // Realistic Glowing Chevron Boost Pads (6 around circuit)
+    const boostMat = new THREE.MeshBasicMaterial({ map: boostPadTex, side: THREE.DoubleSide });
     for (let i = 0; i < 6; i++) {
       const u = (i + 0.5) / 6;
       const fr = getTrackFrame(u);
@@ -1801,11 +1907,14 @@
     const flameR = flameL.clone(); flameR.position.x = 0.55;
     chassis.add(flameL, flameR);
 
-    // Tail Lights
-    const tlMat = new THREE.MeshBasicMaterial({ color: 0xff2e54 });
-    const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.12), tlMat); tlL.position.set(-0.76, 0.75, -1.84);
+    // Front Headlights & Dynamic Rear Brake Lights
+    const hlMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+    const hlL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), hlMat); hlL.position.set(-0.62, 0.72, 2.66);
+    const hlR = hlL.clone(); hlR.position.x = 0.62;
+    const tlMat = new THREE.MeshStandardMaterial({ color: 0xaa1122, emissive: 0x550011, roughness: 0.25 });
+    const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.14), tlMat); tlL.position.set(-0.76, 0.75, -1.84);
     const tlR = tlL.clone(); tlR.position.x = 0.76;
-    chassis.add(tlL, tlR);
+    chassis.add(hlL, hlR, tlL, tlR);
 
     // 4 3D Tires with Alloy Rims
     const wheelGeo = new THREE.CylinderGeometry(0.56, 0.56, 0.54, 16);
@@ -1843,7 +1952,7 @@
     const sparkR = sparkL.clone(); sparkR.position.x = 1.35;
     chassis.add(sparkL, sparkR);
 
-    return { root, chassis, bodyMat, flameL, flameR, wheels, frontPivots, steerWheel, headGrp, holoRing, sparkL, sparkR, sparkMat };
+    return { root, chassis, bodyMat, tlMat, flameL, flameR, wheels, frontPivots, steerWheel, headGrp, holoRing, sparkL, sparkR, sparkMat };
   }
 
   // =========================================================
@@ -2401,11 +2510,11 @@
             qualifyingBoost = [b, b];
             document.getElementById('quiz-q').textContent = correctCount === 5
               ? `🏆 ¡${correctCount}/5 PERFECTO! ¡Clasificado con SALIDA SUPER TURBO!`
-              : `🎉 ¡${correctCount}/5 SUPERADO! ¡Listo para correr en 3D!`;
+              : `🎉 ¡${correctCount}/5 SUPERADO! ¡Listo para correr!`;
           }
           AudioSys.playWin();
           document.getElementById('quiz-feedback').textContent = 'En pista recoge cajas ? para lanzar habilidades y obstáculos a tus rivales.';
-          actionsEl.innerHTML = `<button class="start-btn" id="btn-go-track">🏎️ ¡EMPEZAR CARRERA 3D! 🚀</button>`;
+          actionsEl.innerHTML = `<button class="start-btn" id="btn-go-track">🏎️ ¡EMPEZAR CARRERA! 🚀</button>`;
           document.getElementById('btn-go-track').onclick = () => {
             document.getElementById('quiz-modal').classList.remove('show');
             roundBar.style.display = 'none';
@@ -2637,16 +2746,22 @@
     entity.kart.root.position.set(pos.x, pos.y + 0.12, pos.z);
     entity.kart.root.lookAt(pos.clone().add(fr.tan));
 
-    // Visual body tilt, drift angle, spin & wheel rotation
+    // Visual body tilt, realistic suspension pitch/roll, brake lights, drift angle & wheels
     const k = entity.kart;
     if (entity.spinTimer > 0) {
       k.chassis.rotation.y += dt * 13;
     } else if (isPlayer) {
       const targetYaw = -entity.visualSteer * 0.22 - entity.driftDir * 0.28;
       k.chassis.rotation.y += (targetYaw - k.chassis.rotation.y) * Math.min(1, dt * 10);
-      k.chassis.rotation.z = entity.visualSteer * 0.08;
+      k.chassis.rotation.z += (entity.visualSteer * 0.1 - k.chassis.rotation.z) * Math.min(1, dt * 9);
+      const inp = getPlayerInput(entity.idx);
+      const targetPitch = (entity.boostTimer > 0 || entity.starTimer > 0) ? -0.075 : (inp.down && entity.speed > 4) ? 0.065 : (inp.up && entity.speed < entity.maxSpeed * 0.6) ? -0.035 : 0;
+      k.chassis.rotation.x += (targetPitch - k.chassis.rotation.x) * Math.min(1, dt * 8);
+      if (k.tlMat) k.tlMat.emissive.setHex(inp.down ? 0xff1133 : 0x550011);
+      // Subtle realistic road suspension vibration
+      k.chassis.position.y = Math.sin(performance.now() * 0.035) * Math.min(0.06, entity.speed * 0.0012);
     } else {
-      k.chassis.rotation.y = 0; k.chassis.rotation.z = 0;
+      k.chassis.rotation.y = 0; k.chassis.rotation.z = 0; k.chassis.rotation.x = 0;
     }
     const spinAmt = entity.speed * dt * 0.35;
     k.wheels.forEach(w => w.rotation.x += spinAmt);
@@ -2698,14 +2813,31 @@
       bx.mesh.position.y = bx.baseY + Math.sin(nowS * 3.5 + bx.lat) * 0.45;
     }
 
+    // Drift 3D clouds & update 3D tire smoke / spark particles
+    for (const cl of skyClouds) { cl.position.x += dt * 2.2; if (cl.position.x > 340) cl.position.x = -340; }
+    for (let i = smokeParticles.length - 1; i >= 0; i--) {
+      const sp = smokeParticles[i];
+      sp.life -= dt;
+      sp.mesh.position.addScaledVector(sp.vel, dt);
+      sp.mesh.scale.addScalar(dt * 1.9);
+      sp.mat.opacity = Math.max(0, (sp.life / sp.maxLife) * 0.72);
+      if (sp.life <= 0) { worldGroup.remove(sp.mesh); smokeParticles.splice(i, 1); }
+    }
+
     if (state === 'countdown') {
       countdownVal -= dt;
       const c = Math.ceil(countdownVal);
-      if (c !== lastCountInt && c >= 1 && c <= 3) { lastCountInt = c; countdownEl.textContent = c; AudioSys.playCountdown(false); }
+      if (c !== lastCountInt && c >= 1 && c <= 3) {
+        lastCountInt = c; countdownEl.textContent = c; AudioSys.playCountdown(false);
+        // Light up 3D start gantry traffic lights (3 -> 1 red, 2 -> 2 reds, 1 -> 3 reds!)
+        const litCount = 4 - c;
+        startLights.forEach((m, idx) => { m.emissive.setHex(idx < litCount ? 0xff1133 : 0x000000); m.color.setHex(idx < litCount ? 0xff3344 : 0x222638); });
+      }
       const p0Inp = players[0] ? getPlayerInput(0) : null;
       AudioSys.updateEngine(p0Inp && p0Inp.up ? 0.35 : 0.02, !!(p0Inp && p0Inp.up), false);
       if (countdownVal <= 0) {
         countdownEl.textContent = '¡YA!'; AudioSys.playCountdown(true);
+        startLights.forEach(m => { m.emissive.setHex(0x00ff77); m.color.setHex(0x2ee59d); });
         if (AudioSys.bgm) { AudioSys.bgm.currentTime = 0; }
         AudioSys.startMusic('race'); state = 'racing';
         players.forEach(p => {
@@ -2842,6 +2974,20 @@
       }
 
       placeKartOnTrack(p, dt, true);
+
+      // Emit realistic 3D tire smoke / drift spark puffs behind rear wheels
+      if ((p.driftDir !== 0 && p.speed > 18) || (offRoad && p.speed > 10) || (inp.down && p.speed > 18)) {
+        if (smokeParticles.length < 48 && Math.random() < 0.65) {
+          const isDrift = p.driftDir !== 0;
+          const colHex = isDrift ? (p.driftCharge > 2.0 ? 0xc77dff : p.driftCharge > 1.1 ? 0xff9f1c : 0x00f5d4) : (offRoad ? 0x99cc66 : 0xe2e8f0);
+          const sMat = new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.72 });
+          const sMesh = new THREE.Mesh(new THREE.SphereGeometry(isDrift ? 0.36 : 0.45, 7, 7), sMat);
+          const kp = p.kart.root.position;
+          sMesh.position.set(kp.x + (Math.random() - 0.5) * 2.2, kp.y + 0.45, kp.z + (Math.random() - 0.5) * 2.2);
+          worldGroup.add(sMesh);
+          smokeParticles.push({ mesh: sMesh, mat: sMat, vel: new THREE.Vector3((Math.random() - 0.5) * 3, 2.2 + Math.random() * 2, (Math.random() - 0.5) * 3), life: 0.42, maxLife: 0.42 });
+        }
+      }
     }
 
     AudioSys.starMode = anyStar;
