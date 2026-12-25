@@ -1,4 +1,4 @@
-const CACHE_NAME = 'starlight-kart-3d-v4';
+const CACHE_NAME = 'starlight-kart-3d-v5';
 const CORE_ASSETS = [
   './starlight_kart_3d.html',
   './manifest.webmanifest',
