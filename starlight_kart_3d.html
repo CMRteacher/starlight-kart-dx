@@ -101,7 +101,27 @@
   #menu-screen.ar-glass { background: linear-gradient(180deg, rgba(12,24,68,0.56) 0%, rgba(16,33,96,0.5) 100%); }
   #menu-screen.hidden { opacity: 0; pointer-events: none; }
 
-  .menu-scroll { flex: 1; overflow-y: auto; padding: clamp(8px, 1.4vw, 16px); display: flex; flex-direction: column; gap: 10px; }
+  .menu-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: clamp(6px, 1.2vw, 14px); display: flex; flex-direction: column; gap: 9px; }
+  /* Universal Floating Fullscreen Button (always visible on Boot, Menu, Quiz, Race & Mobile Landscape!) */
+  #global-fs-btn {
+    position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
+    z-index: 140; background: #ffcf25; color: #111; border: 3px solid #fff; border-radius: 6px;
+    padding: 6px 10px; font-family: 'Press Start 2P', monospace; font-size: 11px; cursor: pointer;
+    box-shadow: 3px 3px 0 #000; display: flex; align-items: center; gap: 5px;
+  }
+  #global-fs-btn:hover { filter: brightness(1.1); transform: scale(1.04); }
+  @media (max-height: 540px) {
+    .menu-header { gap: 6px; }
+    .ar-mini-badge { width: 34px; height: 34px; }
+    .main-logo { font-size: 13px; }
+    .pill-btn, .fs-check-label { padding: 4px 8px; font-size: 11px; min-height: 30px; }
+    .seg-btn { padding: 4px 8px; font-size: 11.5px; min-height: 28px; }
+    .racer-grid { max-height: 170px; }
+    .menu-footer { padding: 6px 10px 4px; gap: 4px; }
+    .controls-help { display: none; }
+    .copyright-bar { font-size: 9.5px; padding-top: 3px; }
+    .start-btn { font-size: 13px; padding: 9px 18px; }
+  }
   .menu-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; max-width: 1340px; width: 100%; margin: 0 auto; }
   .logo-wrap { display: flex; align-items: center; gap: 11px; }
   .ar-mini-badge { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 3px solid #ffcf25; box-shadow: 3px 3px 0 #000; }
@@ -395,6 +415,9 @@
   <div id="gl-container"></div>
   <canvas id="fx-overlay"></canvas>
 
+  <!-- UNIVERSAL FULLSCREEN BUTTON (PDI, TABLET, LANDSCAPE MOBILE, PC) -->
+  <button id="global-fs-btn" title="Pantalla Completa (PDI / Tablet / Móvil / PC)">⛶ PANTALLA</button>
+
   <!-- HOLOGRAPHIC 3D BOOT -->
   <div id="holo-boot">
     <div class="holo-orb-wrap">
@@ -481,7 +504,13 @@
     <div class="menu-footer">
       <div class="menu-footer-row">
         <div class="controls-help" id="controls-help"></div>
-        <button class="start-btn" id="btn-start">¡A CORRER! 🚀</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
+          <label class="fs-check-label" title="Abrir automáticamente a pantalla completa en Móvil, Tablet, PDI u Ordenador">
+            <input type="checkbox" id="chk-auto-fs-foot" checked>
+            <span>⛶ Pantalla completa</span>
+          </label>
+          <button class="start-btn" id="btn-start">▶ ¡A CORRER! 🚀</button>
+        </div>
       </div>
       <div class="copyright-bar">
         © 2026 <strong>La Profe PerdIA (@profeperdIA)</strong> • Todos los derechos reservados • Música: "Adventures in Adventureland" Kevin MacLeod (incompetech.com) CC BY 4.0
@@ -2198,13 +2227,19 @@
 
   // Cross-Device Fullscreen (PC, Mac, PDI, Android Tablet/Mobile & iPad/iPhone Safari!)
   const chkAutoFs = document.getElementById('chk-auto-fs');
+  const chkAutoFsFoot = document.getElementById('chk-auto-fs-foot');
   let autoFullscreen = JSON.parse(localStorage.getItem('sk3d_auto_fs') ?? 'true');
   chkAutoFs.checked = autoFullscreen;
-  chkAutoFs.onchange = () => {
-    autoFullscreen = chkAutoFs.checked;
+  if (chkAutoFsFoot) chkAutoFsFoot.checked = autoFullscreen;
+  function setAutoFs(val) {
+    autoFullscreen = val;
+    chkAutoFs.checked = val;
+    if (chkAutoFsFoot) chkAutoFsFoot.checked = val;
     localStorage.setItem('sk3d_auto_fs', JSON.stringify(autoFullscreen));
     if (autoFullscreen) enterFullscreen();
-  };
+  }
+  chkAutoFs.onchange = () => setAutoFs(chkAutoFs.checked);
+  if (chkAutoFsFoot) chkAutoFsFoot.onchange = () => setAutoFs(chkAutoFsFoot.checked);
 
   function getFsElement() {
     return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
@@ -2244,17 +2279,19 @@
   }
   function syncFullscreenUI() {
     const isFs = !!getFsElement();
-    const bM = document.getElementById('btn-fs'), bH = document.getElementById('btn-hud-fs');
+    const bM = document.getElementById('btn-fs'), bH = document.getElementById('btn-hud-fs'), bG = document.getElementById('global-fs-btn');
     bM.textContent = isFs ? '✕ Salir Pantalla Completa' : '⛶ Pantalla Completa';
     bM.classList.toggle('active', isFs);
     bH.textContent = isFs ? '✕ Salir' : '⛶';
     bH.classList.toggle('on', isFs);
+    if (bG) bG.textContent = isFs ? '✕ SALIR' : '⛶ PANTALLA';
     setTimeout(onResize, 120);
   }
   document.addEventListener('fullscreenchange', syncFullscreenUI);
   document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
   document.getElementById('btn-fs').onclick = toggleFullscreen;
   document.getElementById('btn-hud-fs').onclick = toggleFullscreen;
+  document.getElementById('global-fs-btn').onclick = toggleFullscreen;
 
   // PWA Install App (PDI, Android Tablet, iPad, Desktop)
   let deferredInstallPrompt = null;
