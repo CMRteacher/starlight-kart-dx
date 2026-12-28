@@ -1292,22 +1292,23 @@
       let topSpd = p.maxSpeed;
       if (p.starTimer > 0) topSpd *= 1.32;
       else if (p.boostTimer > 0) topSpd *= 1.36;
-      const offRoad = Math.abs(p.x) > 1.06 && p.starTimer <= 0 && p.boostTimer <= 0;
-      if (offRoad) topSpd *= 0.58;
+      const offRoad = Math.abs(p.x) > 1.02 && p.starTimer <= 0 && p.boostTimer <= 0;
+      if (offRoad) topSpd *= 0.36;
       if (p.spinTimer > 0) topSpd *= 0.22;
 
       // Manual acceleration: stays completely stopped until player presses ArrowUp / W / Gamepad gas!
       if (inp.up) {
         p.hasMoved = true;
         const accel = p.accelRate * (p.boostTimer > 0 || p.starTimer > 0 ? 1.85 : 1.0);
-        p.speed += (topSpd - p.speed) * Math.min(1, dt * accel);
+        if (offRoad && p.speed > topSpd) p.speed = Math.max(topSpd, p.speed - 7500 * dt);
+        else p.speed += (topSpd - p.speed) * Math.min(1, dt * accel);
       } else if (inp.down) {
         p.speed = Math.max(0, p.speed - 7800 * dt);
       } else if (p.boostTimer > 0 || p.starTimer > 0) {
         p.speed += (topSpd * 0.92 - p.speed) * Math.min(1, dt * 1.4);
       } else {
-        // Natural coasting / rolling friction
-        p.speed = Math.max(0, p.speed - (1800 + p.speed * 0.55) * dt);
+        // Natural coasting / rolling friction (stronger drag off-road!)
+        p.speed = Math.max(0, p.speed - ((offRoad ? 5200 : 1800) + p.speed * 0.55) * dt);
       }
 
       const spdR = Math.min(1.4, p.speed / p.maxSpeed);
@@ -1427,24 +1428,37 @@
         if (dz > trackLen / 2) dz -= trackLen;
         if (dz < -trackLen / 2) dz += trackLen;
         const dx = A.e.x - B.e.x;
-        if (Math.abs(dz) < 360 && Math.abs(dx) < 0.44) {
-          const pushX = (dx >= 0 ? 1 : -1) * (0.46 - Math.abs(dx)) * 0.75;
-          A.e.x = Math.max(-1.5, Math.min(1.5, A.e.x + pushX));
-          B.e.x = Math.max(-1.5, Math.min(1.5, B.e.x - pushX));
-          const pushZ = (dz >= 0 ? 1 : -1) * (360 - Math.abs(dz)) * 0.38;
-          A.e.z = (A.e.z + pushZ + trackLen) % trackLen;
-          B.e.z = (B.e.z - pushZ + trackLen) % trackLen;
-          if (A.isP && A.e.starTimer > 0 && !B.isP) { B.e.spinTimer = 1.9; B.e.speed *= 0.35; Audio.playHit(); }
-          else if (B.isP && B.e.starTimer > 0 && !A.isP) { A.e.spinTimer = 1.9; A.e.speed *= 0.35; Audio.playHit(); }
-          else {
-            const avg = (A.e.speed + B.e.speed) * 0.48;
-            A.e.speed = Math.max(800, avg + (dz >= 0 ? 550 : -550));
-            B.e.speed = Math.max(800, avg + (dz < 0 ? 550 : -550));
+        const COLL_Z = 420, COLL_X = 0.44;
+        if (Math.abs(dz) < COLL_Z && Math.abs(dx) < COLL_X) {
+          if (A.isP && A.e.starTimer > 0 && !B.isP) {
+            B.e.spinTimer = 1.9; B.e.speed *= 0.35; Audio.playHit();
+          } else if (B.isP && B.e.starTimer > 0 && !A.isP) {
+            A.e.spinTimer = 1.9; A.e.speed *= 0.35; Audio.playHit();
+          } else {
+            // Solid non-passable collision: resolve 100% along minimum separation axis!
+            const ovZ = COLL_Z - Math.abs(dz);
+            const ovX = COLL_X - Math.abs(dx);
+            if ((ovZ / COLL_Z) < (ovX / COLL_X)) {
+              // Rear-end collision: hard-block trailing kart behind front bumper!
+              const front = dz >= 0 ? A.e : B.e;
+              const rear  = dz >= 0 ? B.e : A.e;
+              rear.z = (front.z - (COLL_Z + 8) + trackLen) % trackLen;
+              rear.totalDist = Math.min(rear.totalDist, front.totalDist - (COLL_Z + 8));
+              rear.speed = Math.min(rear.speed, front.speed * 0.78);
+              front.speed = Math.min((front.maxSpeed || front.baseSpeed) * 1.15, front.speed + 420);
+            } else {
+              // Side-by-side bump: push completely apart laterally!
+              const sgn = dx >= 0 ? 1 : -1;
+              const push = ovX * 0.55 + 0.03;
+              A.e.x = Math.max(-1.5, Math.min(1.5, A.e.x + sgn * push));
+              B.e.x = Math.max(-1.5, Math.min(1.5, B.e.x - sgn * push));
+              A.e.speed *= 0.94; B.e.speed *= 0.94;
+            }
             if (A.isP || B.isP) {
               if (!A.e.bumpCd || A.e.bumpCd <= 0) {
                 Audio.playBump();
                 const pl = A.isP ? A.e : B.e;
-                for (let k = 0; k < 6; k++) pl.particles.push({ x: (Math.random()-0.5)*60, y: -10, vx: (Math.random()-0.5)*130, vy: -70-Math.random()*60, life: 0.32, maxLife: 0.32, r: 4.5, color: '#ffd43b' });
+                for (let k = 0; k < 8; k++) pl.particles.push({ x: (Math.random()-0.5)*65, y: -12, vx: (Math.random()-0.5)*150, vy: -80-Math.random()*65, life: 0.34, maxLife: 0.34, r: 4.5, color: '#ffd43b' });
                 A.e.bumpCd = 0.22; B.e.bumpCd = 0.22;
               }
             }
@@ -1895,10 +1909,12 @@
           ctx.fillText('🍌', bx, by);
         }
       }
-      // Rivals rendered at TRUE 1:1 ROAD-RELATIVE SCALE (same size as player kart!)
+      // Rivals rendered at EXACT 1:1 SCALE matching player kart (clamped so never giant up close!)
       for (const o of others) {
         if (Math.floor(o.z / SEG_LEN) % segments.length === seg.index) {
-          const rivalScale = Math.max(0.08, (seg.p1.screen.w / 320) * (numPlayers === 2 ? 0.86 : 1.08));
+          const pScale = numPlayers === 2 ? 0.86 : 1.08;
+          const refRoadW = vw * 0.56;
+          const rivalScale = Math.min(pScale, Math.max(0.06, (seg.p1.screen.w / refRoadW) * pScale));
           drawKart(seg.p1.screen.x + o.x * seg.p1.screen.w, seg.p1.screen.y, rivalScale, o.color, o.emoji, 0, false, false, o.spinTimer > 0, false, { accent: o.accent, ar: o.ar, label: o.name });
         }
       }
