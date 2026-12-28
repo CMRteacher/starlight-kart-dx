@@ -360,11 +360,19 @@
     cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(255,212,59,0.4);
   }
   .quiz-visual {
-    display: none; background: rgba(255,255,255,0.1); border: 2px dashed rgba(0,245,212,0.5);
-    border-radius: 20px; padding: 14px 18px; text-align: center;
-    font-size: clamp(34px, 5.2vw, 56px); line-height: 1.2; letter-spacing: 4px;
+    display: none; background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 4px solid #ffcf25; box-shadow: 4px 4px 0 #000;
+    border-radius: 14px; padding: 12px 16px; text-align: center; color: #0f172a;
   }
-  .quiz-visual.show { display: block; }
+  .quiz-visual.show { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .vis-scene { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .vis-word-tag {
+    background: #0c1844; color: #fff; border: 3px solid #22d3ee; border-radius: 8px;
+    padding: 4px 16px; font-family: 'Chakra Petch', sans-serif; font-weight: 700;
+    font-size: clamp(18px, 2.5vw, 26px); letter-spacing: 3px; text-transform: uppercase;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .vis-word-tag .hl { color: #ffcf25; font-size: 1.15em; }
   .quiz-q { font-size: clamp(21px, 3vw, 30px); font-weight: 700; line-height: 1.28; text-align: center; }
   .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
   @media (max-width: 580px) { .quiz-opts { grid-template-columns: 1fr; } }
@@ -768,6 +776,7 @@
     playBoost() { this.playTone(320, 0.34, 'sawtooth', 0.11, 680); this.playTone(540, 0.34, 'triangle', 0.11, 880); },
     playItemBox() { [523,659,784,1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.08, 'triangle', 0.1), i * 45)); },
     playHit() { this.playTone(190, 0.25, 'sawtooth', 0.15, -130); },
+    playBump() { this.playTone(135, 0.12, 'triangle', 0.18, -65); this.playTone(260, 0.06, 'square', 0.08, -90); },
     playLap(fin) { (fin ? [523,659,784,1046,1318] : [523,659,784]).forEach((f, i) => setTimeout(() => this.playTone(f, 0.13, 'square', 0.11), i * 85)); },
     playWin() { [523,659,784,1046,784,1046,1318].forEach((f, i) => setTimeout(() => this.playTone(f, 0.16, 'triangle', 0.14), i * 105)); },
     startMusic(mode = 'race') {
@@ -2567,6 +2576,89 @@
   let players = [], aiKarts = [], shells3D = [], bananas3D = [];
   let activeQuizText = '', activeQuizLang = 'es-ES';
 
+  // Realistic Illustrated Flashcard Renderer for Infantil (with 5-años Word Association!)
+  function makeRealisticSVG(kind, size = 76) {
+    const s = size;
+    const svgs = {
+      apple: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><radialGradient id="ag" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs><path d="M50 28 C34 18, 14 32, 18 58 C22 82, 38 92, 50 86 C62 92, 78 82, 82 58 C86 32, 66 18, 50 28 Z" fill="url(#ag)" stroke="#450a0a" stroke-width="2.5"/><ellipse cx="36" cy="44" rx="7" ry="12" fill="rgba(255,255,255,0.38)" transform="rotate(-18 36 44)"/><path d="M50 26 Q52 12 58 8" stroke="#78350f" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M53 19 Q70 8 76 20 Q64 28 53 19 Z" fill="#22c55e" stroke="#14532d" stroke-width="2"/></svg>`,
+      star: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient></defs><polygon points="50,8 62,36 93,38 69,58 77,89 50,72 23,89 31,58 7,38 38,36" fill="url(#sg)" stroke="#854d0e" stroke-width="3" stroke-linejoin="round"/></svg>`,
+      sun: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><radialGradient id="sug" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="60%" stop-color="#facc15"/><stop offset="100%" stop-color="#ea580c"/></radialGradient></defs><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round"><line x1="50" y1="5" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="95"/><line x1="5" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="95" y2="50"/><line x1="18" y1="18" x2="27" y2="27"/><line x1="73" y1="73" x2="82" y2="82"/><line x1="82" y1="18" x2="73" y2="27"/><line x1="27" y1="73" x2="18" y2="82"/></g><circle cx="50" cy="50" r="26" fill="url(#sug)" stroke="#b45309" stroke-width="2.5"/></svg>`,
+      earth: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><radialGradient id="eg" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="65%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#eg)" stroke="#0f172a" stroke-width="2.5"/><path d="M26 38 Q38 28 48 38 Q56 48 44 58 Q30 62 24 50 Z" fill="#22c55e"/><path d="M58 26 Q74 30 78 48 Q70 60 60 54 Q52 44 58 26 Z" fill="#16a34a"/><path d="M44 68 Q58 66 64 78 Q50 84 42 76 Z" fill="#22c55e"/><ellipse cx="36" cy="30" rx="12" ry="6" fill="rgba(255,255,255,0.28)" transform="rotate(-25 36 30)"/></svg>`,
+      saturn: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><radialGradient id="satg" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fde68a"/><stop offset="65%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs><ellipse cx="50" cy="52" rx="44" ry="13" fill="none" stroke="#facc15" stroke-width="7" transform="rotate(-20 50 52)"/><circle cx="50" cy="50" r="24" fill="url(#satg)" stroke="#451a03" stroke-width="2"/><path d="M12 64 Q50 74 88 40" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/></svg>`,
+      rocket: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M50 8 C66 24 68 50 64 70 L36 70 C32 50 34 24 50 8 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><path d="M50 8 C58 16 62 24 63 30 L37 30 C38 24 42 16 50 8 Z" fill="#ef233c"/><circle cx="50" cy="46" r="9" fill="#38bdf8" stroke="#1e293b" stroke-width="2.5"/><polygon points="36,56 20,74 36,70" fill="#ef233c" stroke="#1e293b" stroke-width="2"/><polygon points="64,56 80,74 64,70" fill="#ef233c" stroke="#1e293b" stroke-width="2"/><path d="M42 72 L50 94 L58 72 Z" fill="#f97316"/><path d="M46 72 L50 86 L54 72 Z" fill="#fde047"/></svg>`,
+      firetruck: `<svg width="${s}" height="${s}" viewBox="0 0 110 80"><rect x="10" y="24" width="66" height="36" rx="5" fill="#dc2626" stroke="#450a0a" stroke-width="2.5"/><path d="M76 30 L96 30 L102 44 L102 60 L76 60 Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/><rect x="80" y="34" width="16" height="12" rx="2" fill="#bae6fd"/><rect x="14" y="16" width="58" height="7" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="84" cy="24" r="5" fill="#38bdf8"/><circle cx="28" cy="62" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/><circle cx="88" cy="62" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/></svg>`,
+      moon: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><radialGradient id="mg" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="70%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></radialGradient></defs><circle cx="50" cy="50" r="36" fill="url(#mg)" stroke="#334155" stroke-width="2.5"/><circle cx="38" cy="40" r="7" fill="#94a3b8"/><circle cx="62" cy="56" r="10" fill="#94a3b8"/><circle cx="52" cy="30" r="4" fill="#94a3b8"/></svg>`,
+      circle: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#3b82f6" stroke="#1e3a8a" stroke-width="4"/><ellipse cx="38" cy="34" rx="10" ry="6" fill="rgba(255,255,255,0.35)" transform="rotate(-25 38 34)"/></svg>`,
+      square: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><rect x="16" y="16" width="68" height="68" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="4"/></svg>`,
+      triangle: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><polygon points="50,12 88,84 12,84" fill="#ef4444" stroke="#7f1d1d" stroke-width="4" stroke-linejoin="round"/></svg>`,
+      color_red: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#dc2626" stroke="#7f1d1d" stroke-width="4"/><ellipse cx="36" cy="32" rx="11" ry="6" fill="rgba(255,255,255,0.4)" transform="rotate(-25 36 32)"/></svg>`,
+      color_blue: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#2563eb" stroke="#1e3a8a" stroke-width="4"/><ellipse cx="36" cy="32" rx="11" ry="6" fill="rgba(255,255,255,0.4)" transform="rotate(-25 36 32)"/></svg>`,
+      color_yellow: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#facc15" stroke="#854d0e" stroke-width="4"/><ellipse cx="36" cy="32" rx="11" ry="6" fill="rgba(255,255,255,0.45)" transform="rotate(-25 36 32)"/></svg>`,
+      color_green: `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#16a34a" stroke="#14532d" stroke-width="4"/><ellipse cx="36" cy="32" rx="11" ry="6" fill="rgba(255,255,255,0.4)" transform="rotate(-25 36 32)"/></svg>`,
+    };
+    return svgs[kind] || '';
+  }
+
+  function renderVisualAid(visEl, qObj) {
+    if (!qObj.vis) { visEl.innerHTML = ''; visEl.classList.remove('show'); return; }
+    const v = qObj.vis;
+    const qLow = (qObj.q || '').toLowerCase();
+    let sceneHtml = '';
+    let wordLabel = qObj.word || '';
+
+    // Rich illustrated SVG scenes for Infantil & 1º-2º Primaria!
+    if (v.includes('🍎') && v.includes('+')) {
+      sceneHtml = makeRealisticSVG('apple', 58) + makeRealisticSVG('apple', 58) + '<span style="font-size:34px;font-weight:900;color:#0f172a;">+</span>' + makeRealisticSVG('apple', 58);
+      wordLabel = wordLabel || 'MANZANAS';
+    } else if (v === '🍎') {
+      sceneHtml = makeRealisticSVG('apple', 82); wordLabel = wordLabel || 'APPLE / MANZANA';
+    } else if (v.includes('⭐ ⭐ ⭐ ⭐')) {
+      sceneHtml = [1,2,3,4].map(() => makeRealisticSVG('star', 56)).join(''); wordLabel = wordLabel || 'ESTRELLAS';
+    } else if (v.includes('🚒')) {
+      sceneHtml = makeRealisticSVG('firetruck', 94); wordLabel = wordLabel || 'BOMBERO / BOMBERA';
+    } else if (v.includes('🚀')) {
+      sceneHtml = makeRealisticSVG('rocket', 82); wordLabel = wordLabel || 'COHETE';
+    } else if (v.includes('🌍')) {
+      sceneHtml = makeRealisticSVG('earth', 82); wordLabel = wordLabel || 'LA TIERRA';
+    } else if (v.includes('🪐')) {
+      sceneHtml = makeRealisticSVG('saturn', 86); wordLabel = wordLabel || 'SATURNO';
+    } else if (v.includes('☀️') && !v.includes('↔')) {
+      sceneHtml = makeRealisticSVG('sun', 82); wordLabel = wordLabel || (qLow.includes('english') || qLow.includes('sky') ? 'SUN / EL SOL' : 'EL SOL');
+    } else if (v.includes('🌙') && !v.includes('↔')) {
+      sceneHtml = makeRealisticSVG('moon', 82); wordLabel = wordLabel || 'LA LUNA';
+    } else if (v.includes('🔺') && v.includes('⬜') && v.includes('⚪')) {
+      sceneHtml = makeRealisticSVG('triangle', 64) + makeRealisticSVG('square', 64) + makeRealisticSVG('circle', 64);
+      wordLabel = wordLabel || 'FIGURAS GEOMÉTRICAS';
+    } else if (v === '🔴') {
+      sceneHtml = makeRealisticSVG('color_red', 82); wordLabel = wordLabel || 'ROJO • RED';
+    } else if (v === '🔵') {
+      sceneHtml = makeRealisticSVG('color_blue', 82); wordLabel = wordLabel || 'AZUL • BLUE';
+    } else if (v === '🟡') {
+      sceneHtml = makeRealisticSVG('color_yellow', 82); wordLabel = wordLabel || 'AMARILLO • YELLOW';
+    } else if (v === '🟢') {
+      sceneHtml = makeRealisticSVG('color_green', 82); wordLabel = wordLabel || 'VERDE • GREEN';
+    } else {
+      // Stylized framed flashcard for remaining visual items
+      sceneHtml = `<div style="font-size:clamp(34px,5vw,52px);letter-spacing:4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.22));">${v}</div>`;
+      // Auto-extract key uppercase word for 5-años word association!
+      const cleanAns = (qObj.a || '').replace(/[^\p{L}\p{N}\s/]/gu, '').trim();
+      if (currentLevel === 'infantil' && cleanAns && !qLow.includes('vocal') && !qLow.includes('letra') && !qLow.includes('rima')) {
+        // Show thematic keyword (without giving away the answer if it's a counting/guessing question)
+        const kwMatch = (qObj.q || '').match(/([A-ZÁÉÍÓÚÑ]{3,})/);
+        if (kwMatch) wordLabel = kwMatch[1];
+      }
+    }
+
+    // Highlight initial letter for 5-años reading readiness (lectoescritura)
+    let wordHtml = '';
+    if (wordLabel && currentLevel === 'infantil') {
+      const first = wordLabel.charAt(0), rest = wordLabel.slice(1);
+      wordHtml = `<div class="vis-word-tag"><span class="hl">${first}</span>${rest}</div>`;
+    }
+    visEl.innerHTML = `<div class="vis-scene">${sceneHtml}</div>${wordHtml}`;
+    visEl.classList.add('show');
+  }
+
   function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); toastTimer = 1.8; }
 
   function buildHUD() {
@@ -2711,8 +2803,7 @@
         ? (isP1Turn ? `🔵 TURNO EQUIPO J1 (${p1Racer.name})` : `🔴 TURNO EQUIPO J2 (${p2Racer.name})`)
         : `Ronda Clasificatoria`;
       const visEl = document.getElementById('quiz-visual');
-      if (qObj.vis) { visEl.textContent = qObj.vis; visEl.classList.add('show'); }
-      else { visEl.textContent = ''; visEl.classList.remove('show'); }
+      renderVisualAid(visEl, qObj);
       document.getElementById('quiz-q').textContent = qObj.q;
       document.getElementById('quiz-feedback').textContent = '';
 
@@ -2828,8 +2919,7 @@
     document.getElementById('quiz-badge').textContent = `🌟 BONUS • ${LEVELS[currentLevel].label} • ${SUB_LABELS[chosenSub] || chosenSub}`;
     document.getElementById('quiz-who').textContent = `Turno: ${p.emoji} J${p.idx + 1}`;
     const visEl = document.getElementById('quiz-visual');
-    if (qObj.vis) { visEl.textContent = qObj.vis; visEl.classList.add('show'); }
-    else { visEl.textContent = ''; visEl.classList.remove('show'); }
+    renderVisualAid(visEl, qObj);
     document.getElementById('quiz-q').textContent = qObj.q;
     document.getElementById('quiz-feedback').textContent = '';
 
@@ -3195,6 +3285,54 @@
       ai.lat = Math.max(-7.6, Math.min(7.6, ai.lat + Math.sin(raceTime * 0.9 + ai.phase) * dt * 2.2));
       placeKartOnTrack(ai, dt, false);
     }
+
+    // Real Kart-to-Kart Collisions (Player <-> AI, Player 1 <-> Player 2, AI <-> AI)!
+    function spawnBumpSparks(pos) {
+      for (let k = 0; k < 5; k++) {
+        if (smokeParticles.length >= 60) break;
+        const sMat = new THREE.MeshBasicMaterial({ color: k % 2 === 0 ? 0xffcf25 : 0xffffff, transparent: true, opacity: 0.95 });
+        const sMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 6), sMat);
+        sMesh.position.set(pos.x, pos.y + 1.1, pos.z);
+        worldGroup.add(sMesh);
+        smokeParticles.push({ mesh: sMesh, mat: sMat, vel: new THREE.Vector3((Math.random()-0.5)*14, 3 + Math.random()*5, (Math.random()-0.5)*14), life: 0.28, maxLife: 0.28 });
+      }
+    }
+    const allKarts = [...players.map(p => ({ e: p, isP: true })), ...aiKarts.map(a => ({ e: a, isP: false }))];
+    for (let i = 0; i < allKarts.length; i++) {
+      for (let j = i + 1; j < allKarts.length; j++) {
+        const A = allKarts[i], B = allKarts[j];
+        let ds = A.e.s - B.e.s;
+        if (ds > trackLength / 2) ds -= trackLength;
+        if (ds < -trackLength / 2) ds += trackLength;
+        const dLat = A.e.lat - B.e.lat;
+        if (Math.abs(ds) < 4.6 && Math.abs(dLat) < 3.1) {
+          // Physically separate laterally & longitudinally so karts NEVER pass through each other!
+          const pushLat = (dLat >= 0 ? 1 : -1) * (3.15 - Math.abs(dLat)) * 0.65;
+          A.e.lat = Math.max(-(ROAD_HALF_W + 1.1), Math.min(ROAD_HALF_W + 1.1, A.e.lat + pushLat));
+          B.e.lat = Math.max(-(ROAD_HALF_W + 1.1), Math.min(ROAD_HALF_W + 1.1, B.e.lat - pushLat));
+          const pushS = (ds >= 0 ? 1 : -1) * (4.6 - Math.abs(ds)) * 0.35;
+          A.e.s = (A.e.s + pushS + trackLength) % trackLength;
+          B.e.s = (B.e.s - pushS + trackLength) % trackLength;
+
+          if (A.isP && A.e.starTimer > 0 && !B.isP) { B.e.spinTimer = 2.0; B.e.speed *= 0.35; AudioSys.playHit(); }
+          else if (B.isP && B.e.starTimer > 0 && !A.isP) { A.e.spinTimer = 2.0; A.e.speed *= 0.35; AudioSys.playHit(); }
+          else {
+            // Realistic speed transfer / recoil on rear-end or side bump
+            const avgSpd = (A.e.speed + B.e.speed) * 0.48;
+            A.e.speed = Math.max(8, avgSpd + (ds >= 0 ? 4 : -4));
+            B.e.speed = Math.max(8, avgSpd + (ds < 0 ? 4 : -4));
+            if (A.isP || B.isP) {
+              if (!A.e.bumpCd || A.e.bumpCd <= 0) {
+                AudioSys.playBump();
+                spawnBumpSparks(A.e.kart.root.position.clone().lerp(B.e.kart.root.position, 0.5));
+                A.e.bumpCd = 0.25; B.e.bumpCd = 0.25;
+              }
+            }
+          }
+        }
+      }
+    }
+    allKarts.forEach(k => { if (k.e.bumpCd > 0) k.e.bumpCd -= dt; });
 
     // Update 3D Homing Shells & Bombs
     for (let i = shells3D.length - 1; i >= 0; i--) {
