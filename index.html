@@ -1293,6 +1293,40 @@
       ai.x = Math.max(-0.82, Math.min(0.82, ai.x + Math.sin(raceTime * 1.2 + ai.baseSpeed) * dt * 0.18));
     }
 
+    // Real Kart-to-Kart Collisions (Player <-> AI, Player 1 <-> Player 2, AI <-> AI)!
+    const allDxKarts = [...players.map(p => ({ e: p, isP: true })), ...aiKarts.map(a => ({ e: a, isP: false }))];
+    for (let i = 0; i < allDxKarts.length; i++) {
+      for (let j = i + 1; j < allDxKarts.length; j++) {
+        const A = allDxKarts[i], B = allDxKarts[j];
+        let dz = A.e.z - B.e.z;
+        if (dz > trackLen / 2) dz -= trackLen;
+        if (dz < -trackLen / 2) dz += trackLen;
+        const dx = A.e.x - B.e.x;
+        if (Math.abs(dz) < 260 && Math.abs(dx) < 0.34) {
+          const pushX = (dx >= 0 ? 1 : -1) * (0.36 - Math.abs(dx)) * 0.7;
+          A.e.x = Math.max(-1.5, Math.min(1.5, A.e.x + pushX));
+          B.e.x = Math.max(-1.5, Math.min(1.5, B.e.x - pushX));
+          const pushZ = (dz >= 0 ? 1 : -1) * (260 - Math.abs(dz)) * 0.35;
+          A.e.z = (A.e.z + pushZ + trackLen) % trackLen;
+          B.e.z = (B.e.z - pushZ + trackLen) % trackLen;
+          if (A.isP && A.e.starTimer > 0 && !B.isP) { B.e.spinTimer = 1.9; B.e.speed *= 0.35; Audio.playHit(); }
+          else if (B.isP && B.e.starTimer > 0 && !A.isP) { A.e.spinTimer = 1.9; A.e.speed *= 0.35; Audio.playHit(); }
+          else {
+            const avg = (A.e.speed + B.e.speed) * 0.48;
+            A.e.speed = Math.max(800, avg + (dz >= 0 ? 450 : -450));
+            B.e.speed = Math.max(800, avg + (dz < 0 ? 450 : -450));
+            if (A.isP || B.isP) {
+              if (!A.e.bumpCd || A.e.bumpCd <= 0) {
+                Audio.playTone(140, 0.12, 'triangle', 0.16, -65);
+                A.e.bumpCd = 0.25; B.e.bumpCd = 0.25;
+              }
+            }
+          }
+        }
+      }
+    }
+    allDxKarts.forEach(k => { if (k.e.bumpCd > 0) k.e.bumpCd -= dt; });
+
     // Shells
     for (let i = shells.length - 1; i >= 0; i--) {
       const sh = shells[i]; sh.z = (sh.z + sh.speed * dt) % trackLen; sh.life -= dt;
@@ -1475,27 +1509,36 @@
 
     ctx.shadowBlur = 0;
 
-    // 9. Driver Seat & Pilot Head (with AR Holographic Halo)
-    ctx.fillStyle = '#1c2238';
-    ctx.beginPath(); ctx.roundRect(-w * 0.22, -h * 0.66, w * 0.44, h * 0.3, w * 0.1); ctx.fill();
-
-    const headY = -h * 0.84;
+    // 9. Realistic 3D-Style Pilot (Racing Suit, Shoulders, Helmet/Visor/Hair & Dynamic Lean — matches 3D version!)
+    const leanX = tilt * w * 0.08 + Math.sin(now * 0.004) * w * 0.012;
+    const headY = -h * 0.86 + Math.sin(now * 0.008) * h * 0.025;
+    // Seat back
+    ctx.fillStyle = '#181e34';
+    ctx.beginPath(); ctx.roundRect(-w * 0.24, -h * 0.66, w * 0.48, h * 0.32, w * 0.09); ctx.fill();
+    // Driver racing suit shoulders + arms gripping wheel
+    ctx.fillStyle = useProfeImg ? '#f8fafc' : bodyCol;
+    ctx.beginPath(); ctx.ellipse(leanX, -h * 0.56, w * 0.26, h * 0.2, 0, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = '#11162a'; ctx.lineWidth = Math.max(1.5, w * 0.02); ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.fillRect(leanX - w * 0.06, -h * 0.72, w * 0.12, h * 0.2);
+    // Racing helmet / shaded head
+    const hr = w * 0.25;
+    const hGrad = ctx.createRadialGradient(leanX - hr * 0.3, headY - hr * 0.3, hr * 0.15, leanX, headY, hr);
+    hGrad.addColorStop(0, '#ffffff');
+    hGrad.addColorStop(0.35, useProfeImg ? '#5c2d16' : bodyCol);
+    hGrad.addColorStop(1, '#11162a');
+    ctx.fillStyle = hGrad;
+    ctx.beginPath(); ctx.arc(leanX, headY, hr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1.5, w * 0.022); ctx.stroke();
+    // Racing helmet stripe & aerodynamic rear vent / ponytail
+    ctx.fillStyle = accent;
+    ctx.fillRect(leanX - hr * 0.22, headY - hr * 0.96, hr * 0.44, hr * 1.4);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.ellipse(leanX - hr * 0.28, headY - hr * 0.35, hr * 0.24, hr * 0.12, -0.4, 0, Math.PI * 2); ctx.fill();
     if (isAR) {
-      ctx.strokeStyle = 'rgba(0, 245, 212, 0.75)';
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.78)';
       ctx.lineWidth = Math.max(1.5, w * 0.025);
-      ctx.beginPath(); ctx.arc(0, headY, w * 0.34, 0, Math.PI * 2); ctx.stroke();
-    }
-    if (useProfeImg && profeImg.complete && profeImg.naturalWidth > 0) {
-      const r = w * 0.31;
-      ctx.save();
-      ctx.beginPath(); ctx.arc(0, headY, r, 0, Math.PI * 2); ctx.clip();
-      ctx.drawImage(profeImg, -r, headY - r, r * 2, r * 2);
-      ctx.restore();
-      ctx.strokeStyle = '#00f5d4'; ctx.lineWidth = Math.max(2, w * 0.03);
-      ctx.beginPath(); ctx.arc(0, headY, r, 0, Math.PI * 2); ctx.stroke();
-    } else {
-      ctx.font = `${Math.round(w * 0.5)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(emoji, 0, headY + h * 0.04);
+      ctx.beginPath(); ctx.arc(leanX, headY, hr * 1.24, 0, Math.PI * 2); ctx.stroke();
     }
 
     // Floating Name Tag for rivals when close
