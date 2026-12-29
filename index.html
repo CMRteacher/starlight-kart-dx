@@ -304,6 +304,33 @@
   .profe-card input, .profe-card select { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 9px 12px; border-radius: 10px; font-family: inherit; font-size: 14px; width: 100%; }
   .profe-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+  /* ===== MANDO TÁCTIL (MÓVIL, TABLET Y PDI) ===== */
+  #touch-pad { position: absolute; inset: 0; pointer-events: none; z-index: 35; display: none; }
+  #touch-pad.active { display: block; }
+  .tp-left { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+  .tp-right { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: auto; }
+  .tp-row { display: flex; gap: 10px; align-items: flex-end; }
+  .tp-btn {
+    width: clamp(64px, 11vw, 94px); height: clamp(64px, 11vw, 94px);
+    border-radius: 20px; border: 3px solid rgba(255,255,255,0.78);
+    background: rgba(12, 20, 48, 0.78); backdrop-filter: blur(6px);
+    color: #fff; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: clamp(22px, 3.2vw, 32px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; touch-action: none; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  }
+  .tp-btn span.sub { font-family: 'Fredoka', sans-serif; font-size: 10.5px; font-weight: 700; }
+  .tp-btn.pressed { transform: scale(0.91); filter: brightness(1.32); border-color: #ffd43b; }
+  .tp-btn.gas { width: clamp(76px, 12.5vw, 108px); height: clamp(76px, 12.5vw, 108px); background: linear-gradient(135deg, #22c55e, #00f5d4); color: #071020; }
+  .tp-btn.brake { background: linear-gradient(135deg, #ef233c, #b91c1c); }
+  .tp-btn.item { width: clamp(58px, 9.5vw, 82px); height: clamp(58px, 9.5vw, 82px); background: linear-gradient(135deg, #ffd43b, #f59e0b); color: #111; }
+  .tp-btn.drift { width: clamp(58px, 9.5vw, 82px); height: clamp(58px, 9.5vw, 82px); background: linear-gradient(135deg, #9b5de5, #3a86ff); }
+  @media (max-width: 760px) {
+    .tp-btn { width: 60px; height: 60px; border-radius: 16px; font-size: 20px; }
+    .tp-btn.gas { width: 72px; height: 72px; }
+    .tp-btn.item, .tp-btn.drift { width: 54px; height: 54px; font-size: 18px; }
+    .p-hud-bot { padding-bottom: 84px; }
+  }
+
   /* ===== FINISH SCREEN ===== */
   #finish-screen { position: absolute; inset: 0; z-index: 60; background: rgba(10, 14, 30, 0.84); backdrop-filter: blur(12px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
   #finish-screen.show { display: flex; }
@@ -340,6 +367,7 @@
         </div>
         <div class="top-pills">
           <span class="pill-btn" style="cursor:default;border-color:var(--gold);color:var(--gold);">🏁 Partidas: <strong id="cloud-plays">...</strong></span>
+          <button class="pill-btn active" id="btn-touch-menu">🎮 Mando Táctil: ON</button>
           <button class="pill-btn" id="btn-profe">👩‍🏫 Panel Profe</button>
           <button class="pill-btn" id="btn-sound">🔊 Música: ON</button>
         </div>
@@ -386,10 +414,29 @@
   <div id="hud">
     <div class="hud-center-bar">
       <div class="hud-pill">⏱️ <span id="hud-time">00:00.0</span></div>
-      <button class="hud-btn" id="btn-menu-back">⏸ Menú</button>
+      <button class="hud-btn" id="btn-hud-touch">🎮 Táctil: ON</button>
+      <button class="hud-btn" id="btn-menu-back">🏠 Volver</button>
     </div>
     <div id="hud-players"></div>
-    <div id="gas-hint">⬆️ Pulsa ↑ / W o Gatillo del Mando para acelerar</div>
+    <div id="gas-hint">▲ Pulsa ↑ / W o el botón verde ▲ GAS a la derecha para acelerar</div>
+  </div>
+
+  <!-- MANDO TÁCTIL ESTILO CONSOLA (IZQ: ◀ ▶ | DER: ▲ GAS, ▼ FRENO, 🎁 OBJETO, 🌀 DERRAPE) -->
+  <div id="touch-pad">
+    <div class="tp-left">
+      <button class="tp-btn" id="tp-left">◀<span class="sub">IZQ</span></button>
+      <button class="tp-btn" id="tp-right">▶<span class="sub">DER</span></button>
+    </div>
+    <div class="tp-right">
+      <div class="tp-row">
+        <button class="tp-btn drift" id="tp-drift">🌀<span class="sub">DERRAPE</span></button>
+        <button class="tp-btn item" id="tp-item">🎁<span class="sub">OBJETO</span></button>
+      </div>
+      <div class="tp-row">
+        <button class="tp-btn brake" id="tp-brake">▼<span class="sub">FRENO</span></button>
+        <button class="tp-btn gas" id="tp-gas">▲<span class="sub">GAS</span></button>
+      </div>
+    </div>
   </div>
 
   <div id="countdown"></div>
@@ -909,7 +956,7 @@
   };
 
   // =========================================================
-  // 5. INPUTS (1P & 2P KEYBOARD + GAMEPAD)
+  // 5. INPUTS (1P & 2P KEYBOARD + GAMEPAD + MANDO TÁCTIL)
   // =========================================================
   const downKeys = new Set();
   window.addEventListener('keydown', e => {
@@ -918,6 +965,29 @@
   });
   window.addEventListener('keyup', e => downKeys.delete(e.code));
 
+  let touchControlsOn = true; // ON by default for Mobile, Tablet & PDI!
+  const tpState = { up: false, down: false, left: false, right: false, drift: false, item: false };
+  const touchPadEl = document.getElementById('touch-pad');
+  function syncTouchUI() {
+    const bM = document.getElementById('btn-touch-menu'), bH = document.getElementById('btn-hud-touch');
+    if (bM) { bM.textContent = touchControlsOn ? '🎮 Mando Táctil: ON' : '🎮 Mando Táctil: OFF'; bM.classList.toggle('active', touchControlsOn); }
+    if (bH) bH.textContent = touchControlsOn ? '🎮 Táctil: ON' : '🎮 Táctil: OFF';
+    touchPadEl.classList.toggle('active', touchControlsOn && (state === 'countdown' || state === 'racing'));
+  }
+  document.getElementById('btn-touch-menu').onclick = () => { touchControlsOn = !touchControlsOn; syncTouchUI(); };
+  document.getElementById('btn-hud-touch').onclick = () => { touchControlsOn = !touchControlsOn; syncTouchUI(); };
+  function bindTp(id, key) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const onD = e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); tpState[key] = true; el.classList.add('pressed'); };
+    const onU = e => { e.preventDefault(); tpState[key] = false; el.classList.remove('pressed'); };
+    el.addEventListener('pointerdown', onD); el.addEventListener('pointerup', onU);
+    el.addEventListener('pointercancel', onU); el.addEventListener('lostpointercapture', onU);
+  }
+  bindTp('tp-left', 'left'); bindTp('tp-right', 'right');
+  bindTp('tp-gas', 'up'); bindTp('tp-brake', 'down');
+  bindTp('tp-item', 'item'); bindTp('tp-drift', 'drift');
+
   function getPlayerInput(idx) {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     const gp = pads[idx];
@@ -925,12 +995,12 @@
     const gpBrake = gp && (gp.buttons[1]?.pressed || gp.buttons[6]?.pressed || gp.buttons[13]?.pressed || gp.axes[1] > 0.35);
     if (numPlayers === 1) {
       return {
-        up: downKeys.has('ArrowUp') || downKeys.has('KeyW') || gpGas,
-        down: downKeys.has('ArrowDown') || downKeys.has('KeyS') || gpBrake,
-        left: downKeys.has('ArrowLeft') || downKeys.has('KeyA') || (gp && (gp.axes[0] < -0.22 || gp.buttons[14]?.pressed)),
-        right: downKeys.has('ArrowRight') || downKeys.has('KeyD') || (gp && (gp.axes[0] > 0.22 || gp.buttons[15]?.pressed)),
-        drift: downKeys.has('Space') || downKeys.has('ShiftLeft') || downKeys.has('ShiftRight') || (gp && (gp.buttons[5]?.pressed || gp.buttons[2]?.pressed)),
-        item: downKeys.has('KeyE') || downKeys.has('KeyX') || downKeys.has('Enter') || (gp && (gp.buttons[4]?.pressed || gp.buttons[3]?.pressed))
+        up: downKeys.has('ArrowUp') || downKeys.has('KeyW') || gpGas || tpState.up,
+        down: downKeys.has('ArrowDown') || downKeys.has('KeyS') || gpBrake || tpState.down,
+        left: downKeys.has('ArrowLeft') || downKeys.has('KeyA') || (gp && (gp.axes[0] < -0.22 || gp.buttons[14]?.pressed)) || tpState.left,
+        right: downKeys.has('ArrowRight') || downKeys.has('KeyD') || (gp && (gp.axes[0] > 0.22 || gp.buttons[15]?.pressed)) || tpState.right,
+        drift: downKeys.has('Space') || downKeys.has('ShiftLeft') || downKeys.has('ShiftRight') || (gp && (gp.buttons[5]?.pressed || gp.buttons[2]?.pressed)) || tpState.drift,
+        item: downKeys.has('KeyE') || downKeys.has('KeyX') || downKeys.has('Enter') || (gp && (gp.buttons[4]?.pressed || gp.buttons[3]?.pressed)) || tpState.item
       };
     } else if (idx === 0) {
       return {
@@ -1093,6 +1163,7 @@
       speed: 0, baseSpeed: 6000 + i * 190, lap: 1, totalDist: 220 + i * 240, spinTimer: 0, finished: false
     }));
     buildHUD();
+    syncTouchUI();
     Audio.startEngine();
     document.getElementById('gas-hint').classList.add('show');
   }
@@ -1165,7 +1236,7 @@
 
   function backToMenu() {
     state = 'menu'; Audio.stopMusic(); Audio.stopEngine();
-    hudEl.classList.remove('active'); finishEl.classList.remove('show');
+    hudEl.classList.remove('active'); touchPadEl.classList.remove('active'); finishEl.classList.remove('show');
     document.getElementById('quiz-modal').classList.remove('show');
     document.getElementById('gas-hint').classList.remove('show');
     countdownEl.textContent = ''; menuEl.classList.remove('hidden');
@@ -1494,6 +1565,7 @@
 
   function finishRace() {
     state = 'finished'; Audio.stopMusic(); Audio.stopEngine(); Audio.playWin();
+    touchPadEl.classList.remove('active');
     document.getElementById('gas-hint').classList.remove('show');
     const all = [
       ...players.map(p => ({ name: `${p.name} (J${p.idx+1})`, emoji: p.emoji, dist: p.totalDist, me: true })),
