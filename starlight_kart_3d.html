@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>STARLIGHT KART 3D AR • Infantil & Primaria • Modo PDI</title>
+<title>STARLIGHT KART ARCADE • La Profe PerdIA</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#070b1a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Starlight Kart 3D">
+<meta name="apple-mobile-web-app-title" content="Starlight Kart Arcade">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
@@ -267,65 +267,64 @@
   .drift-meter { width: 122px; height: 11px; background: #060c24; border: 2px solid #fff; overflow: hidden; box-shadow: 2px 2px 0 #000; }
   .drift-fill { height: 100%; width: 0%; background: #22d3ee; }
 
-  /* ===== 90s ARCADE 4-ARROW CURSORS FOR PDI & TABLET (1P) ===== */
+  /* ===== MANDO TÁCTIL ESTILO CONSOLA (IZQ: ◀ ▶ | DER: ▲ GAS, ▼ FRENO, 🎁, 🌀) ===== */
   #pdi-controls { position: absolute; inset: 0; pointer-events: none; z-index: 32; display: none; }
   #pdi-controls.active { display: block; }
   .dpad-wrap {
-    position: absolute; left: 20px; bottom: 88px; pointer-events: auto;
-    display: grid; grid-template-columns: repeat(3, auto); grid-template-rows: repeat(3, auto);
-    gap: 6px; align-items: center; justify-items: center;
+    position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom));
+    pointer-events: auto; display: flex; gap: 10px; align-items: flex-end;
   }
   .arrow-btn {
-    width: clamp(66px, 7vw, 88px); height: clamp(66px, 7vw, 88px);
-    border-radius: 10px; border: 4px solid #fff;
+    width: clamp(64px, 9.5vw, 94px); height: clamp(64px, 9.5vw, 94px);
+    border-radius: 14px; border: 4px solid #fff;
     background: linear-gradient(180deg, #1d4ed8 0%, #10205a 100%);
-    color: #ffcf25; font-family: 'Press Start 2P', monospace; font-size: clamp(22px, 2.5vw, 30px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: #ffcf25; font-family: 'Press Start 2P', monospace; font-size: clamp(20px, 2.6vw, 30px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     cursor: pointer; touch-action: none;
     box-shadow: inset 3px 3px 0 rgba(255,255,255,0.4), inset -3px -3px 0 rgba(0,0,0,0.55), 4px 4px 0 #000;
     transition: transform 0.06s;
   }
   .arrow-btn span.sub { font-family: 'Chakra Petch', sans-serif; font-size: 10px; font-weight: 700; color: #fff; }
-  .arrow-btn.up { grid-column: 2; grid-row: 1; background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); color: #fff; }
-  .arrow-btn.left { grid-column: 1; grid-row: 2; }
-  .arrow-btn.right { grid-column: 3; grid-row: 2; }
-  .arrow-btn.down { grid-column: 2; grid-row: 3; background: linear-gradient(180deg, #ef233c 0%, #991b1b 100%); color: #fff; }
-  .arrow-btn.pressed { transform: scale(0.92); filter: brightness(1.35); border-color: #ffcf25; }
+  .arrow-btn.up { width: clamp(76px, 11vw, 108px); height: clamp(76px, 11vw, 108px); background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); color: #fff; }
+  .arrow-btn.down { background: linear-gradient(180deg, #ef233c 0%, #991b1b 100%); color: #fff; }
+  .arrow-btn.pressed { transform: scale(0.91); filter: brightness(1.35); border-color: #ffcf25; }
 
-  .pdi-pad-right { position: absolute; right: 20px; bottom: 96px; display: flex; gap: 12px; align-items: flex-end; pointer-events: auto; }
+  .pdi-pad-right {
+    position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: auto;
+  }
+  .pdi-row { display: flex; gap: 10px; align-items: flex-end; }
   .pdi-btn {
-    width: clamp(76px, 8vw, 102px); height: clamp(76px, 8vw, 102px);
-    border-radius: 10px; border: 4px solid #fff;
-    color: #fff; font-family: 'Press Start 2P', monospace; font-size: clamp(18px, 2vw, 26px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    width: clamp(58px, 8.5vw, 84px); height: clamp(58px, 8.5vw, 84px);
+    border-radius: 12px; border: 3.5px solid #fff;
+    color: #fff; font-family: 'Press Start 2P', monospace; font-size: clamp(16px, 2vw, 24px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     cursor: pointer; touch-action: none; box-shadow: var(--bevel); transition: transform 0.06s;
   }
-  .pdi-btn span.sub { font-family: 'Chakra Petch', sans-serif; font-size: 11px; font-weight: 700; }
-  .pdi-btn.pressed { transform: scale(0.92); filter: brightness(1.3); }
+  .pdi-btn span.sub { font-family: 'Chakra Petch', sans-serif; font-size: 10px; font-weight: 700; }
+  .pdi-btn.pressed { transform: scale(0.91); filter: brightness(1.3); }
   .pdi-btn.drift { background: linear-gradient(180deg, #6366f1 0%, #312e81 100%); }
   .pdi-btn.item { background: linear-gradient(180deg, #ffcf25 0%, #d97706 100%); color: #111; }
 
-  /* ===== MODO DUELO PDI (4 FLECHAS EN CADA MITAD DE LA PIZARRA) ===== */
+  /* ===== MODO DUELO PDI (CADA MITAD: ◀ ▶ A LA IZQ | ▲ ▼ 🎁 A LA DER) ===== */
   #pdi-duel-controls { position: absolute; inset: 0; pointer-events: none; z-index: 32; display: none; }
   #pdi-duel-controls.active { display: block; }
-  .duel-half { position: absolute; bottom: 72px; width: 50%; padding: 0 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+  .duel-half { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); width: 50%; padding: 0 10px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
   .duel-half.left { left: 0; }
   .duel-half.right { right: 0; }
-  .duel-dpad {
-    pointer-events: auto; display: grid; grid-template-columns: repeat(3, auto); grid-template-rows: repeat(3, auto);
-    gap: 4px; align-items: center; justify-items: center;
-  }
-  .duel-dpad .arrow-btn { width: clamp(50px, 5.2vw, 68px); height: clamp(50px, 5.2vw, 68px); font-size: clamp(16px, 1.8vw, 22px); border-width: 3px; }
-  .duel-cluster { display: flex; gap: 8px; align-items: flex-end; pointer-events: auto; }
+  .duel-dpad { pointer-events: auto; display: flex; gap: 6px; align-items: flex-end; }
+  .duel-dpad .arrow-btn { width: clamp(48px, 6vw, 68px); height: clamp(48px, 6vw, 68px); font-size: clamp(15px, 1.8vw, 22px); border-width: 3px; }
+  .duel-cluster { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; pointer-events: auto; }
+  .duel-row { display: flex; gap: 6px; align-items: flex-end; }
   .duel-btn {
-    width: clamp(64px, 6.5vw, 84px); height: clamp(64px, 6.5vw, 84px);
-    border-radius: 10px; border: 3.5px solid #fff;
+    width: clamp(48px, 6vw, 68px); height: clamp(48px, 6vw, 68px);
+    border-radius: 10px; border: 3px solid #fff;
     background: linear-gradient(180deg, #ffcf25 0%, #d97706 100%); color: #111;
-    font-family: 'Press Start 2P', monospace; font-size: clamp(16px, 1.8vw, 22px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-family: 'Press Start 2P', monospace; font-size: clamp(15px, 1.8vw, 20px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     cursor: pointer; touch-action: none; box-shadow: var(--bevel);
   }
-  .duel-btn span.sub { font-family: 'Chakra Petch', sans-serif; font-size: 10px; font-weight: 700; }
+  .duel-btn span.sub { font-family: 'Chakra Petch', sans-serif; font-size: 9px; font-weight: 700; }
   .duel-btn.pressed { transform: scale(0.9); filter: brightness(1.3); }
   .pick-toggle-btn { background: #1d4ed8; border: 2px solid #22d3ee; color: #fff; padding: 4px 10px; border-radius: 4px; font-family: 'Chakra Petch', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
   .pick-toggle-btn.p2 { background: #d90429; border-color: #ffcf25; }
@@ -407,6 +406,12 @@
   .install-step { background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.16); border-radius: 15px; padding: 12px 15px; font-size: 15px; line-height: 1.45; }
   .install-step strong { color: var(--gold); }
 
+  /* ===== PAUSE MODAL ===== */
+  #pause-modal { position: absolute; inset: 0; z-index: 88; background: rgba(7, 13, 38, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; }
+  #pause-modal.show { display: flex; }
+  .pause-card { background: #10205a; border: 4px solid #ffcf25; box-shadow: 6px 6px 0 #000; border-radius: 10px; padding: 28px 34px; display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: min(360px, 92vw); }
+  .pause-title { font-family: 'Press Start 2P', monospace; font-size: 24px; color: #ffcf25; text-shadow: 3px 3px 0 #d90429, 5px 5px 0 #000; }
+
   /* ===== FINISH SCREEN ===== */
   #finish-screen { position: absolute; inset: 0; z-index: 75; background: rgba(8, 12, 28, 0.86); backdrop-filter: blur(12px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
   #finish-screen.show { display: flex; }
@@ -433,7 +438,7 @@
       <div class="holo-ring r2"></div>
       <img src="./profeperdia_logo.jpg" alt="La Profe PerdIA" class="holo-logo-img">
     </div>
-    <div class="boot-title">STARLIGHT KART 90s</div>
+    <div class="boot-title">STARLIGHT KART ARCADE</div>
     <div class="boot-sub">GRAND PRIX EDUCATIVO • INFANTIL A 6º PRIMARIA • PDI, TABLET Y ORDENADOR</div>
     <div class="boot-hint">▶ PULSA START / TOCA PARA ENTRAR</div>
   </div>
@@ -445,19 +450,14 @@
         <div class="logo-wrap">
           <img src="./profeperdia_logo.jpg" alt="ProfePerdIA" class="ar-mini-badge">
           <span class="logo-badge">ARCADE 90s</span>
-          <div class="main-logo">STARLIGHT KART GP</div>
+          <div class="main-logo">STARLIGHT KART ARCADE</div>
         </div>
         <div class="top-pills">
-          <button class="pill-btn active-gold" id="btn-pdi">🖥️ Modo PDI / Táctil: ON</button>
-          <label class="fs-check-label" title="Abrir automáticamente a pantalla completa en Móvil, Tablet, PDI u Ordenador">
-            <input type="checkbox" id="chk-auto-fs" checked>
-            <span>⛶ Pantalla completa al jugar</span>
-          </label>
-          <button class="pill-btn" id="btn-fs">⛶ Pantalla Completa</button>
-          <button class="pill-btn" id="btn-install" style="border-color:var(--neon-cyan);color:var(--neon-cyan);">📲 Instalar App</button>
-          <button class="pill-btn" id="btn-ar">📸 Realidad Aumentada: OFF</button>
-          <button class="pill-btn" id="btn-profe">👩‍🏫 Panel Profe</button>
-          <button class="pill-btn active" id="btn-sound">🔊 Sonido: ON</button>
+          <button class="pill-btn active-gold" id="btn-pdi">🖥️ Controles PDI: ON</button>
+          <button class="pill-btn" id="btn-install" style="border-color:var(--neon-cyan);color:var(--neon-cyan);">📲 App</button>
+          <button class="pill-btn" id="btn-ar">📸 Cámara AR: OFF</button>
+          <button class="pill-btn" id="btn-profe">👩‍🏫 Profe</button>
+          <button class="pill-btn active" id="btn-sound">🔊 Música: ON</button>
         </div>
       </div>
 
@@ -495,7 +495,7 @@
       <div class="menu-grid">
         <div class="panel">
           <div class="panel-title">
-            <span>🏎️ Elige Piloto 3D AR (10 disponibles)</span>
+            <span>🏎️ Elige Piloto</span>
             <button class="pick-toggle-btn" id="btn-pick-who" style="display:none;">Eligiendo: 🔵 J1</button>
             <span id="racer-pick-hint" style="font-size:12px;color:#fff;opacity:0.85;">Toca para elegir</span>
           </div>
@@ -503,7 +503,7 @@
         </div>
 
         <div class="panel">
-          <div class="panel-title"><span>🏁 Elige Circuito 3D (3 Vueltas)</span></div>
+          <div class="panel-title"><span>🏁 Elige Circuito (3 Vueltas)</span></div>
           <div class="track-list" id="track-list"></div>
         </div>
       </div>
@@ -526,56 +526,73 @@
     </div>
   </div>
 
-  <!-- IN-GAME HUD -->
+  <!-- IN-GAME HUD (CLEAN: SEPARATE PAUSE & BACK BUTTONS) -->
   <div id="hud">
     <div class="hud-center-bar">
       <div class="hud-pill">⏱️ <span id="hud-time">00:00.0</span></div>
-      <button class="hud-btn on" id="btn-hud-pdi">🖥️ PDI: ON</button>
-      <button class="hud-btn" id="btn-hud-ar">📸 AR: OFF</button>
-      <button class="hud-btn" id="btn-hud-fs">⛶</button>
-      <button class="hud-btn" id="btn-menu-back">⏸ Menú</button>
+      <button class="hud-btn" id="btn-pause">⏸ Pausa</button>
+      <button class="hud-btn" id="btn-menu-back" style="border-color:#ef233c;">🏠 Volver</button>
+      <button class="hud-btn on" id="btn-hud-pdi">🖥️ PDI</button>
+      <button class="hud-btn" id="btn-hud-ar">📸 AR</button>
     </div>
     <div id="hud-players"></div>
     <div id="gas-hint">▲ Pulsa las 4 FLECHAS (▲ ▼ ◀ ▶) en la PDI/Tablet o el Teclado para acelerar</div>
     <div id="game-copyright">© 2026 La Profe PerdIA (@profeperdIA) • profeperdia.es</div>
   </div>
 
-  <!-- PDI / TABLET 4-ARROW CURSORS + ACTIONS (1P) -->
-  <div id="pdi-controls">
-    <div class="dpad-wrap">
-      <button class="arrow-btn up" id="pdi-gas">▲<span class="sub">GAS</span></button>
-      <button class="arrow-btn left" id="pdi-left">◀<span class="sub">IZQ</span></button>
-      <button class="arrow-btn right" id="pdi-right">▶<span class="sub">DER</span></button>
-      <button class="arrow-btn down" id="pdi-brake">▼<span class="sub">FRENO</span></button>
-    </div>
-    <div class="pdi-pad-right">
-      <button class="pdi-btn drift" id="pdi-drift">🌀<span class="sub">DERRAPE</span></button>
-      <button class="pdi-btn item" id="pdi-item">🎁<span class="sub">OBJETO</span></button>
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal">
+    <div class="pause-card">
+      <div class="pause-title">⏸ PAUSA</div>
+      <button class="start-btn" id="btn-resume" style="width:100%;">▶ CONTINUAR</button>
+      <button class="pill-btn" id="btn-pause-menu" style="width:100%;padding:12px;">🏠 VOLVER AL MENÚ</button>
     </div>
   </div>
 
-  <!-- PDI DUEL 2-PLAYER 4-ARROW CURSORS (LEFT=J1, RIGHT=J2) -->
+  <!-- MANDO TÁCTIL ESTILO CONSOLA (1P: IZQ ◀ ▶ | DER ▲ GAS, ▼ FRENO, 🎁, 🌀) -->
+  <div id="pdi-controls">
+    <div class="dpad-wrap">
+      <button class="arrow-btn left" id="pdi-left">◀<span class="sub">IZQ</span></button>
+      <button class="arrow-btn right" id="pdi-right">▶<span class="sub">DER</span></button>
+    </div>
+    <div class="pdi-pad-right">
+      <div class="pdi-row">
+        <button class="pdi-btn drift" id="pdi-drift">🌀<span class="sub">DERRAPE</span></button>
+        <button class="pdi-btn item" id="pdi-item">🎁<span class="sub">OBJETO</span></button>
+      </div>
+      <div class="pdi-row">
+        <button class="arrow-btn down" id="pdi-brake">▼<span class="sub">FRENO</span></button>
+        <button class="arrow-btn up" id="pdi-gas">▲<span class="sub">GAS</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO DUELO PDI (CADA MITAD: ◀ ▶ IZQ | ▲ GAS, ▼ FRENO, 🎁 DER) -->
   <div id="pdi-duel-controls">
     <div class="duel-half left">
       <div class="duel-dpad">
-        <button class="arrow-btn up" id="d1-gas">▲</button>
         <button class="arrow-btn left" id="d1-left">◀</button>
         <button class="arrow-btn right" id="d1-right">▶</button>
-        <button class="arrow-btn down" id="d1-brake">▼</button>
       </div>
       <div class="duel-cluster">
         <button class="duel-btn" id="d1-item">🎁<span class="sub">J1</span></button>
+        <div class="duel-row">
+          <button class="arrow-btn down" id="d1-brake" style="width:48px;height:48px;font-size:15px;">▼</button>
+          <button class="arrow-btn up" id="d1-gas" style="width:58px;height:58px;font-size:18px;">▲</button>
+        </div>
       </div>
     </div>
     <div class="duel-half right">
       <div class="duel-dpad">
-        <button class="arrow-btn up" id="d2-gas">▲</button>
         <button class="arrow-btn left" id="d2-left">◀</button>
         <button class="arrow-btn right" id="d2-right">▶</button>
-        <button class="arrow-btn down" id="d2-brake">▼</button>
       </div>
       <div class="duel-cluster">
         <button class="duel-btn" id="d2-item">🎁<span class="sub">J2</span></button>
+        <div class="duel-row">
+          <button class="arrow-btn down" id="d2-brake" style="width:48px;height:48px;font-size:15px;">▼</button>
+          <button class="arrow-btn up" id="d2-gas" style="width:58px;height:58px;font-size:18px;">▲</button>
+        </div>
       </div>
     </div>
   </div>
@@ -775,8 +792,33 @@
     playCountdown(go) { this.playTone(go ? 880 : 440, go ? 0.42 : 0.18, 'square', 0.13, go ? 120 : 0); },
     playBoost() { this.playTone(320, 0.34, 'sawtooth', 0.11, 680); this.playTone(540, 0.34, 'triangle', 0.11, 880); },
     playItemBox() { [523,659,784,1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.08, 'triangle', 0.1), i * 45)); },
-    playHit() { this.playTone(190, 0.25, 'sawtooth', 0.15, -130); },
-    playBump() { this.playTone(135, 0.12, 'triangle', 0.18, -65); this.playTone(260, 0.06, 'square', 0.08, -90); },
+    playHit() { this.playTone(190, 0.25, 'sawtooth', 0.16, -130); },
+    playBump() {
+      this.init();
+      this.playTone(115, 0.16, 'triangle', 0.28, -55);
+      this.playTone(230, 0.09, 'sawtooth', 0.16, -120);
+      this.playTone(420, 0.05, 'square', 0.1, -180);
+    },
+    playExplosion() {
+      this.init();
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      // White noise blast + deep sub-bass boom
+      const len = Math.floor(this.ctx.sampleRate * 0.48);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.6);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const flt = this.ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(950, now); flt.frequency.exponentialRampToValueAtTime(120, now + 0.45);
+      const g = this.ctx.createGain(); g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      src.connect(flt); flt.connect(g); g.connect(this.ctx.destination); src.start(now);
+      this.playTone(95, 0.42, 'sine', 0.3, -65);
+    },
+    playThunder() {
+      this.init();
+      this.playTone(880, 0.12, 'sawtooth', 0.16, -540);
+      setTimeout(() => this.playExplosion(), 90);
+    },
     playLap(fin) { (fin ? [523,659,784,1046,1318] : [523,659,784]).forEach((f, i) => setTimeout(() => this.playTone(f, 0.13, 'square', 0.11), i * 85)); },
     playWin() { [523,659,784,1046,784,1046,1318].forEach((f, i) => setTimeout(() => this.playTone(f, 0.16, 'triangle', 0.14), i * 105)); },
     startMusic(mode = 'race') {
@@ -1271,16 +1313,16 @@
   // 3. 10 AR RACERS & 5 3D TRACKS (REAL 3D CHARACTERS!)
   // =========================================================
   const RACERS = [
-    { id: 'profe',  name: 'Profe PerdIA',   emoji: '👩‍🔬', img: './profeperdia_logo.jpg', tag: 'Científica 3D AR', color: '#00f5d4', accent: '#ff2e93', ar: true,  charStyle: 'profe', skin: '#ffdbac', hair: '#5c2d16', speed: 90, accel: 92, drift: 94 },
-    { id: 'astro',  name: 'Astro Leo',      emoji: '🧑‍🚀', tag: 'Astronauta 3D AR',   color: '#3a86ff', accent: '#00f5d4', ar: true,  charStyle: 'astro', skin: '#f1c27d', hair: '#222222', speed: 92, accel: 86, drift: 88 },
-    { id: 'brasa',  name: 'Capitana Brasa', emoji: '🧑‍🚒', tag: 'Bombera 3D Turbo',   color: '#ff4554', accent: '#ffd43b', ar: true,  charStyle: 'brasa', skin: '#e0ac69', hair: '#2b1b17', speed: 94, accel: 82, drift: 84 },
-    { id: 'nova',   name: 'Dra. Nova',      emoji: '👩‍⚕️', tag: 'Médica 3D Flash',    color: '#2ee59d', accent: '#ffffff', ar: true,  charStyle: 'nova',  skin: '#ffdbac', hair: '#d4a017', speed: 86, accel: 95, drift: 90 },
-    { id: 'robo',   name: 'Robo-X9',        emoji: '🤖', tag: 'Ciborg 3D Holokart',   color: '#4cc9f0', accent: '#9b5de5', ar: true,  charStyle: 'robo',  skin: '#94a3b8', hair: '#00f5d4', speed: 95, accel: 80, drift: 85 },
-    { id: 'luna',   name: 'Luna Star',      emoji: '🦄', tag: 'Unicornio 3D AR',      color: '#ff66d9', accent: '#ffd43b', ar: true,  charStyle: 'luna',  skin: '#fff0f6', hair: '#ff66d9', speed: 88, accel: 90, drift: 96 },
-    { id: 'mochi',  name: 'Chef Mochi',     emoji: '🐱', tag: 'Gato Chef 3D',         color: '#ff6b9d', accent: '#ffffff', ar: false, charStyle: 'cat',   skin: '#ffd6a5', hair: '#ffffff', speed: 85, accel: 88, drift: 88 },
-    { id: 'rexy',   name: 'Rexy Turbo',     emoji: '🦖', tag: 'Dino 3D Pesado',       color: '#38b000', accent: '#ffd43b', ar: false, charStyle: 'dino',  skin: '#52b788', hair: '#ffd43b', speed: 97, accel: 74, drift: 78 },
-    { id: 'kira',   name: 'Kira Drift',     emoji: '🦊', tag: 'Zorro 3D Derrape',     color: '#9b5de5', accent: '#00f5d4', ar: true,  charStyle: 'fox',   skin: '#f77f00', hair: '#ffffff', speed: 89, accel: 84, drift: 98 },
-    { id: 'bubu',   name: 'Bubu Rayo',      emoji: '🐻', tag: 'Oso 3D Todoterreno',   color: '#ffb703', accent: '#ff4554', ar: false, charStyle: 'bear',  skin: '#9c6644', hair: '#7f4f24', speed: 93, accel: 78, drift: 82 },
+    { id: 'profe',  name: 'Profe PerdIA',   emoji: '👩‍🔬', img: './profeperdia_logo.jpg', tag: 'Científica',     color: '#00f5d4', accent: '#ff2e93', ar: true,  charStyle: 'profe', skin: '#ffdbac', hair: '#5c2d16', speed: 90, accel: 92, drift: 94 },
+    { id: 'astro',  name: 'Astro Leo',      emoji: '🧑‍🚀', tag: 'Astronauta',         color: '#3a86ff', accent: '#00f5d4', ar: true,  charStyle: 'astro', skin: '#f1c27d', hair: '#222222', speed: 92, accel: 86, drift: 88 },
+    { id: 'brasa',  name: 'Capitana Brasa', emoji: '🧑‍🚒', tag: 'Bombera Turbo',      color: '#ff4554', accent: '#ffd43b', ar: true,  charStyle: 'brasa', skin: '#e0ac69', hair: '#2b1b17', speed: 94, accel: 82, drift: 84 },
+    { id: 'nova',   name: 'Dra. Nova',      emoji: '👩‍⚕️', tag: 'Médica Flash',       color: '#2ee59d', accent: '#ffffff', ar: true,  charStyle: 'nova',  skin: '#ffdbac', hair: '#d4a017', speed: 86, accel: 95, drift: 90 },
+    { id: 'robo',   name: 'Robo-X9',        emoji: '🤖', tag: 'Ciborg Holokart',      color: '#4cc9f0', accent: '#9b5de5', ar: true,  charStyle: 'robo',  skin: '#94a3b8', hair: '#00f5d4', speed: 95, accel: 80, drift: 85 },
+    { id: 'luna',   name: 'Luna Star',      emoji: '🦄', tag: 'Unicornio Estelar',    color: '#ff66d9', accent: '#ffd43b', ar: true,  charStyle: 'luna',  skin: '#fff0f6', hair: '#ff66d9', speed: 88, accel: 90, drift: 96 },
+    { id: 'mochi',  name: 'Chef Mochi',     emoji: '🐱', tag: 'Gato Chef',            color: '#ff6b9d', accent: '#ffffff', ar: false, charStyle: 'cat',   skin: '#ffd6a5', hair: '#ffffff', speed: 85, accel: 88, drift: 88 },
+    { id: 'rexy',   name: 'Rexy Turbo',     emoji: '🦖', tag: 'Dino Pesado',          color: '#38b000', accent: '#ffd43b', ar: false, charStyle: 'dino',  skin: '#52b788', hair: '#ffd43b', speed: 97, accel: 74, drift: 78 },
+    { id: 'kira',   name: 'Kira Drift',     emoji: '🦊', tag: 'Zorro Derrape',        color: '#9b5de5', accent: '#00f5d4', ar: true,  charStyle: 'fox',   skin: '#f77f00', hair: '#ffffff', speed: 89, accel: 84, drift: 98 },
+    { id: 'bubu',   name: 'Bubu Rayo',      emoji: '🐻', tag: 'Oso Todoterreno',      color: '#ffb703', accent: '#ff4554', ar: false, charStyle: 'bear',  skin: '#9c6644', hair: '#7f4f24', speed: 93, accel: 78, drift: 82 },
   ];
 
   const AI_ROSTER = [
@@ -1295,35 +1337,35 @@
 
   const TRACKS = [
     {
-      id: 'meadow', name: 'Pradera Estelar 3D', icon: '🌸', sda: 'Infantil / Prim.',
-      desc: 'Colinas soleadas, árboles 3D, arcos y curvas suaves', stars: '★★☆',
+      id: 'meadow', name: 'Pradera Estelar', icon: '🌸', sda: 'Infantil / Prim.',
+      desc: 'Colinas soleadas, árboles, arcos y curvas suaves', stars: '★★☆',
       skyHex: 0x4db8ff, fogHex: 0x9be2ff, groundHex: 0x2fb95d, roadHex: 0x3b424c,
       kerbA: '#ff4554', kerbB: '#ffffff', propType: 'tree', space: false, rainbow: false,
       pts: [[0,0,0],[0,0,-140],[70,6,-240],[170,10,-220],[230,3,-120],[210,-2,20],[130,4,100],[40,2,85]]
     },
     {
-      id: 'professions', name: 'Ciudad Profesiones 3D', icon: '🏙️', sda: 'SdA 2º Trim',
-      desc: 'Avenidas urbanas 3D, edificios luminosos y puentes', stars: '★★★',
+      id: 'professions', name: 'Ciudad Profesiones', icon: '🏙️', sda: 'SdA 2º Trim',
+      desc: 'Avenidas urbanas, edificios luminosos y puentes', stars: '★★★',
       skyHex: 0x2b5876, fogHex: 0x89a7c2, groundHex: 0x4b5761, roadHex: 0x2c313b,
       kerbA: '#ffd43b', kerbB: '#ff4554', propType: 'building', space: false, rainbow: false,
       pts: [[0,0,0],[0,0,-150],[95,5,-240],[210,12,-210],[250,4,-80],[190,0,40],[140,6,115],[35,0,90]]
     },
     {
-      id: 'neon', name: 'Bahía Neón 3D', icon: '🌆', sda: 'Atardecer Cyber',
+      id: 'neon', name: 'Bahía Neón', icon: '🌆', sda: 'Atardecer Cyber',
       desc: 'Palmeras neón, arcos láser y pista iluminada', stars: '★★★',
       skyHex: 0x1b1245, fogHex: 0x381d66, groundHex: 0x141b38, roadHex: 0x222640,
       kerbA: '#00f5d4', kerbB: '#ff2e93', propType: 'palm', space: false, rainbow: false,
       pts: [[0,0,0],[0,2,-160],[80,10,-260],[195,4,-240],[260,-3,-110],[200,8,20],[110,2,110],[25,0,95]]
     },
     {
-      id: 'universe', name: 'Galaxia del Universo 3D', icon: '🪐', sda: 'SdA 3º Trim',
+      id: 'universe', name: 'Galaxia del Universo', icon: '🪐', sda: 'SdA 3º Trim',
       desc: 'Circuito espacial entre Saturno, planetas y estrellas', stars: '★★★★',
       skyHex: 0x050614, fogHex: 0x0d0926, groundHex: null, roadHex: 0x2a2666,
       kerbA: '#00f5d4', kerbB: '#ffd43b', propType: 'planet', space: true, rainbow: false,
       pts: [[0,0,0],[0,4,-160],[90,16,-270],[210,8,-230],[275,-6,-100],[220,12,35],[125,4,120],[20,0,95]]
     },
     {
-      id: 'rainbow', name: 'Senda Arcoíris 3D DX', icon: '🌈', sda: 'Gran Final',
+      id: 'rainbow', name: 'Senda Arcoíris', icon: '🌈', sda: 'Gran Final',
       desc: 'Autopista luminosa arcoíris suspendida en el cosmos', stars: '★★★★★',
       skyHex: 0x040512, fogHex: 0x130b33, groundHex: null, roadHex: 0x333366,
       kerbA: '#ffd43b', kerbB: '#ffffff', propType: 'crystal', space: true, rainbow: true,
@@ -2221,11 +2263,11 @@
     document.getElementById('mode-duel').classList.toggle('active-gold', duelMode);
   }
 
-  // PDI Mode Toggle
+  // Mando Táctil / PDI Toggle (ON by default on Mobile, Tablet & PDI!)
   function syncPDI() {
-    document.getElementById('btn-pdi').textContent = pdiMode ? '🖥️ Modo PDI: ON' : '🖥️ Modo PDI: OFF';
+    document.getElementById('btn-pdi').textContent = pdiMode ? '🎮 Mando Táctil: ON' : '🎮 Mando Táctil: OFF';
     document.getElementById('btn-pdi').classList.toggle('active-gold', pdiMode);
-    document.getElementById('btn-hud-pdi').textContent = pdiMode ? '🖥️ PDI: ON' : '🖥️ PDI: OFF';
+    document.getElementById('btn-hud-pdi').textContent = pdiMode ? '🎮 Táctil' : '🎮 OFF';
     document.getElementById('btn-hud-pdi').classList.toggle('on', pdiMode);
     const inRace = (state === 'countdown' || state === 'racing');
     pdiEl.classList.toggle('active', pdiMode && inRace && numPlayers === 1);
@@ -2235,19 +2277,15 @@
   document.getElementById('btn-hud-pdi').onclick = () => { pdiMode = !pdiMode; syncPDI(); };
 
   // Cross-Device Fullscreen (PC, Mac, PDI, Android Tablet/Mobile & iPad/iPhone Safari!)
-  const chkAutoFs = document.getElementById('chk-auto-fs');
   const chkAutoFsFoot = document.getElementById('chk-auto-fs-foot');
   let autoFullscreen = JSON.parse(localStorage.getItem('sk3d_auto_fs') ?? 'true');
-  chkAutoFs.checked = autoFullscreen;
   if (chkAutoFsFoot) chkAutoFsFoot.checked = autoFullscreen;
   function setAutoFs(val) {
     autoFullscreen = val;
-    chkAutoFs.checked = val;
     if (chkAutoFsFoot) chkAutoFsFoot.checked = val;
     localStorage.setItem('sk3d_auto_fs', JSON.stringify(autoFullscreen));
     if (autoFullscreen) enterFullscreen();
   }
-  chkAutoFs.onchange = () => setAutoFs(chkAutoFs.checked);
   if (chkAutoFsFoot) chkAutoFsFoot.onchange = () => setAutoFs(chkAutoFsFoot.checked);
 
   function getFsElement() {
@@ -2288,18 +2326,12 @@
   }
   function syncFullscreenUI() {
     const isFs = !!getFsElement();
-    const bM = document.getElementById('btn-fs'), bH = document.getElementById('btn-hud-fs'), bG = document.getElementById('global-fs-btn');
-    bM.textContent = isFs ? '✕ Salir Pantalla Completa' : '⛶ Pantalla Completa';
-    bM.classList.toggle('active', isFs);
-    bH.textContent = isFs ? '✕ Salir' : '⛶';
-    bH.classList.toggle('on', isFs);
+    const bG = document.getElementById('global-fs-btn');
     if (bG) bG.textContent = isFs ? '✕ SALIR' : '⛶ PANTALLA';
     setTimeout(onResize, 120);
   }
   document.addEventListener('fullscreenchange', syncFullscreenUI);
   document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
-  document.getElementById('btn-fs').onclick = toggleFullscreen;
-  document.getElementById('btn-hud-fs').onclick = toggleFullscreen;
   document.getElementById('global-fs-btn').onclick = toggleFullscreen;
 
   // PWA Install App (PDI, Android Tablet, iPad, Desktop)
@@ -2898,11 +2930,32 @@
   document.getElementById('btn-menu-back').onclick = backToMenu;
   document.getElementById('btn-finish-menu').onclick = backToMenu;
 
+  // Separate Pause & Resume logic (independent from Volver al Menú!)
+  let stateBeforePause = 'racing';
+  const pauseModal = document.getElementById('pause-modal');
+  function togglePause() {
+    AudioSys.playClick();
+    if (state === 'paused') {
+      pauseModal.classList.remove('show');
+      state = stateBeforePause;
+      if (AudioSys.enabled) AudioSys.startMusic('race');
+    } else if (state === 'racing' || state === 'countdown') {
+      stateBeforePause = state;
+      state = 'paused';
+      AudioSys.stopMusic(); AudioSys.updateEngine(0, false, false);
+      pauseModal.classList.add('show');
+    }
+  }
+  document.getElementById('btn-pause').onclick = togglePause;
+  document.getElementById('btn-resume').onclick = togglePause;
+  document.getElementById('btn-pause-menu').onclick = () => { pauseModal.classList.remove('show'); backToMenu(); };
+
   function backToMenu() {
     state = 'menu'; AudioSys.stopEngine();
     if (AudioSys.enabled) AudioSys.startMusic('menu');
     hudEl.classList.remove('active'); pdiEl.classList.remove('active'); pdiDuelEl.classList.remove('active');
     finishEl.classList.remove('show'); document.getElementById('quiz-modal').classList.remove('show');
+    pauseModal.classList.remove('show');
     gasHintEl.classList.remove('show'); countdownEl.textContent = ''; menuEl.classList.remove('hidden');
   }
 
@@ -2970,18 +3023,29 @@
     } else if (it.id === 'star') {
       p.starTimer = 6.5; AudioSys.starMode = true; AudioSys.playBoost(); showToast(`J${p.idx+1} 🌟 ¡ESTRELLA INVENCIBLE!`);
     } else if (it.id === 'lightning') {
-      AudioSys.playBoost(); AudioSys.playHit();
-      aiKarts.forEach(ai => { ai.spinTimer = 2.4; ai.speed *= 0.35; });
+      AudioSys.playThunder();
+      screenFlashTimer = 0.35;
+      players.forEach(pl => { pl.shakeTimer = 0.3; });
+      aiKarts.forEach(ai => { ai.spinTimer = 2.6; ai.speed *= 0.3; });
       showToast(`J${p.idx+1} ⚡ ¡RAYO A TODOS LOS RIVALES!`);
     } else if (it.id === 'shell' || it.id === 'bomb') {
       const isBomb = it.id === 'bomb';
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(isBomb ? 1.45 : 1.25, 14, 14),
-        new THREE.MeshStandardMaterial({ color: isBomb ? 0xff2e54 : 0x2ee59d, emissive: isBomb ? 0xaa1100 : 0x006633, roughness: 0.2 })
+      const m = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.SphereGeometry(isBomb ? 1.55 : 1.3, 14, 14),
+        new THREE.MeshStandardMaterial({ color: isBomb ? 0x18181b : 0x22c55e, emissive: isBomb ? 0x7f1d1d : 0x065f46, roughness: 0.2 })
       );
+      m.add(body);
+      if (isBomb) {
+        const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.9, 8), new THREE.MeshBasicMaterial({ color: 0xffcf25 }));
+        fuse.position.y = 1.65;
+        const spark = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff4500 }));
+        spark.position.y = 2.15;
+        m.add(fuse, spark);
+      }
       scene.add(m);
-      shells3D.push({ mesh: m, s: (p.s + 6.5) % trackLength, lat: p.lat, speed: p.maxSpeed * 1.9, life: 5.0, homing: true, blastRadius: isBomb ? 8.5 : 4.2 });
-      AudioSys.playTone(isBomb ? 520 : 720, 0.14, 'square', 0.13, 300);
+      shells3D.push({ mesh: m, s: (p.s + 6.5) % trackLength, lat: p.lat, speed: p.maxSpeed * 1.9, life: isBomb ? 3.2 : 5.0, homing: true, isBomb, blastRadius: isBomb ? 11.0 : 4.8 });
+      AudioSys.playTone(isBomb ? 520 : 720, 0.14, 'square', 0.14, 300);
       showToast(isBomb ? `J${p.idx+1} 💣 ¡BOMBA LANZADA!` : `J${p.idx+1} 🐢 ¡CAPARAZÓN TELEDIRIGIDO!`);
     } else if (it.id === 'banana') {
       const m = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0x664400 }));
@@ -3094,10 +3158,11 @@
       const sp = smokeParticles[i];
       sp.life -= dt;
       sp.mesh.position.addScaledVector(sp.vel, dt);
-      sp.mesh.scale.addScalar(dt * 1.9);
-      sp.mat.opacity = Math.max(0, (sp.life / sp.maxLife) * 0.72);
+      sp.mesh.scale.addScalar(dt * (sp.growRate || 1.9));
+      sp.mat.opacity = Math.max(0, (sp.life / sp.maxLife) * 0.82);
       if (sp.life <= 0) { worldGroup.remove(sp.mesh); smokeParticles.splice(i, 1); }
     }
+    if (screenFlashTimer > 0) screenFlashTimer -= dt;
 
     if (state === 'countdown') {
       countdownVal -= dt;
@@ -3286,15 +3351,34 @@
       placeKartOnTrack(ai, dt, false);
     }
 
-    // Real Kart-to-Kart Collisions (Player <-> AI, Player 1 <-> Player 2, AI <-> AI)!
-    function spawnBumpSparks(pos) {
-      for (let k = 0; k < 5; k++) {
-        if (smokeParticles.length >= 60) break;
-        const sMat = new THREE.MeshBasicMaterial({ color: k % 2 === 0 ? 0xffcf25 : 0xffffff, transparent: true, opacity: 0.95 });
-        const sMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 6), sMat);
-        sMesh.position.set(pos.x, pos.y + 1.1, pos.z);
+    // Real Kart-to-Kart Collisions (Player <-> AI, Player 1 <-> Player 2, AI <-> AI) with Shake, Sparks & Loud Bump!
+    function spawnBumpSparks(pos, count = 12) {
+      for (let k = 0; k < count; k++) {
+        if (smokeParticles.length >= 90) break;
+        const sMat = new THREE.MeshBasicMaterial({ color: k % 2 === 0 ? 0xffcf25 : 0xffffff, transparent: true, opacity: 0.98 });
+        const sMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 6, 6), sMat);
+        sMesh.position.set(pos.x, pos.y + 1.2, pos.z);
         worldGroup.add(sMesh);
-        smokeParticles.push({ mesh: sMesh, mat: sMat, vel: new THREE.Vector3((Math.random()-0.5)*14, 3 + Math.random()*5, (Math.random()-0.5)*14), life: 0.28, maxLife: 0.28 });
+        smokeParticles.push({ mesh: sMesh, mat: sMat, vel: new THREE.Vector3((Math.random()-0.5)*18, 4 + Math.random()*7, (Math.random()-0.5)*18), life: 0.34, maxLife: 0.34 });
+      }
+    }
+    function spawnExplosion3D(pos) {
+      AudioSys.playExplosion();
+      players.forEach(pl => { pl.shakeTimer = Math.max(pl.shakeTimer || 0, 0.42); });
+      // Expanding fiery shockwave sphere
+      const blastMat = new THREE.MeshBasicMaterial({ color: 0xff5500, transparent: true, opacity: 0.85 });
+      const blastSphere = new THREE.Mesh(new THREE.SphereGeometry(1.8, 14, 14), blastMat);
+      blastSphere.position.set(pos.x, pos.y + 1.4, pos.z);
+      worldGroup.add(blastSphere);
+      smokeParticles.push({ mesh: blastSphere, mat: blastMat, vel: new THREE.Vector3(0, 1.2, 0), life: 0.48, maxLife: 0.48, growRate: 14 });
+      // 18 fire & smoke debris puffs
+      for (let k = 0; k < 18; k++) {
+        const col = k % 3 === 0 ? 0xffcf25 : k % 3 === 1 ? 0xff3b00 : 0x334155;
+        const pMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95 });
+        const pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 8), pMat);
+        pMesh.position.set(pos.x, pos.y + 1.2, pos.z);
+        worldGroup.add(pMesh);
+        smokeParticles.push({ mesh: pMesh, mat: pMat, vel: new THREE.Vector3((Math.random()-0.5)*28, 6 + Math.random()*14, (Math.random()-0.5)*28), life: 0.55, maxLife: 0.55, growRate: 3.5 });
       }
     }
     const allKarts = [...players.map(p => ({ e: p, isP: true })), ...aiKarts.map(a => ({ e: a, isP: false }))];
@@ -3305,36 +3389,36 @@
         if (ds > trackLength / 2) ds -= trackLength;
         if (ds < -trackLength / 2) ds += trackLength;
         const dLat = A.e.lat - B.e.lat;
-        if (Math.abs(ds) < 4.6 && Math.abs(dLat) < 3.1) {
-          // Physically separate laterally & longitudinally so karts NEVER pass through each other!
-          const pushLat = (dLat >= 0 ? 1 : -1) * (3.15 - Math.abs(dLat)) * 0.65;
+        if (Math.abs(ds) < 5.5 && Math.abs(dLat) < 3.6) {
+          const pushLat = (dLat >= 0 ? 1 : -1) * (3.7 - Math.abs(dLat)) * 0.72;
           A.e.lat = Math.max(-(ROAD_HALF_W + 1.1), Math.min(ROAD_HALF_W + 1.1, A.e.lat + pushLat));
           B.e.lat = Math.max(-(ROAD_HALF_W + 1.1), Math.min(ROAD_HALF_W + 1.1, B.e.lat - pushLat));
-          const pushS = (ds >= 0 ? 1 : -1) * (4.6 - Math.abs(ds)) * 0.35;
+          const pushS = (ds >= 0 ? 1 : -1) * (5.5 - Math.abs(ds)) * 0.42;
           A.e.s = (A.e.s + pushS + trackLength) % trackLength;
           B.e.s = (B.e.s - pushS + trackLength) % trackLength;
 
           if (A.isP && A.e.starTimer > 0 && !B.isP) { B.e.spinTimer = 2.0; B.e.speed *= 0.35; AudioSys.playHit(); }
           else if (B.isP && B.e.starTimer > 0 && !A.isP) { A.e.spinTimer = 2.0; A.e.speed *= 0.35; AudioSys.playHit(); }
           else {
-            // Realistic speed transfer / recoil on rear-end or side bump
             const avgSpd = (A.e.speed + B.e.speed) * 0.48;
-            A.e.speed = Math.max(8, avgSpd + (ds >= 0 ? 4 : -4));
-            B.e.speed = Math.max(8, avgSpd + (ds < 0 ? 4 : -4));
+            A.e.speed = Math.max(8, avgSpd + (ds >= 0 ? 6 : -6));
+            B.e.speed = Math.max(8, avgSpd + (ds < 0 ? 6 : -6));
             if (A.isP || B.isP) {
               if (!A.e.bumpCd || A.e.bumpCd <= 0) {
                 AudioSys.playBump();
-                spawnBumpSparks(A.e.kart.root.position.clone().lerp(B.e.kart.root.position, 0.5));
-                A.e.bumpCd = 0.25; B.e.bumpCd = 0.25;
+                if (A.isP) A.e.shakeTimer = 0.24;
+                if (B.isP) B.e.shakeTimer = 0.24;
+                spawnBumpSparks(A.e.kart.root.position.clone().lerp(B.e.kart.root.position, 0.5), 12);
+                A.e.bumpCd = 0.24; B.e.bumpCd = 0.24;
               }
             }
           }
         }
       }
     }
-    allKarts.forEach(k => { if (k.e.bumpCd > 0) k.e.bumpCd -= dt; });
+    allKarts.forEach(k => { if (k.e.bumpCd > 0) k.e.bumpCd -= dt; if (k.e.shakeTimer > 0) k.e.shakeTimer -= dt; });
 
-    // Update 3D Homing Shells & Bombs
+    // Update 3D Homing Shells & Explosive Bombs
     for (let i = shells3D.length - 1; i >= 0; i--) {
       const sh = shells3D[i];
       sh.s = (sh.s + sh.speed * dt) % trackLength; sh.life -= dt;
@@ -3342,9 +3426,9 @@
         let bestAi = null, bestD = 999;
         for (const ai of aiKarts) {
           let ds = (ai.s - sh.s + trackLength) % trackLength;
-          if (ds > 0 && ds < 45 && ds < bestD) { bestD = ds; bestAi = ai; }
+          if (ds > 0 && ds < 48 && ds < bestD) { bestD = ds; bestAi = ai; }
         }
-        if (bestAi) sh.lat += (bestAi.lat - sh.lat) * Math.min(1, dt * 6.5);
+        if (bestAi) sh.lat += (bestAi.lat - sh.lat) * Math.min(1, dt * 7);
       }
       const fr = getTrackFrame(sh.s / trackLength);
       const pos = fr.pos.clone().addScaledVector(fr.right, sh.lat);
@@ -3354,10 +3438,21 @@
       for (const ai of aiKarts) {
         let ds = Math.abs(ai.s - sh.s); if (ds > trackLength / 2) ds = trackLength - ds;
         if (ds < sh.blastRadius && Math.abs(ai.lat - sh.lat) < sh.blastRadius * 0.85) {
-          ai.spinTimer = 2.4; ai.speed *= 0.35; AudioSys.playHit(); hit = true;
-          showToast(`💥 ¡IMPACTO A ${ai.name.toUpperCase()}!`);
-          if (sh.blastRadius < 6) break;
+          ai.spinTimer = 2.6; ai.speed *= 0.3; hit = true;
+          if (sh.isBomb) {
+            spawnExplosion3D(sh.mesh.position);
+            showToast(`💥💣 ¡EXPLOSIÓN SOBRE ${ai.name.toUpperCase()}!`);
+          } else {
+            AudioSys.playHit();
+            spawnBumpSparks(sh.mesh.position, 14);
+            showToast(`🐢 ¡IMPACTO A ${ai.name.toUpperCase()}!`);
+            break;
+          }
         }
+      }
+      if (!hit && sh.isBomb && sh.life <= 0) {
+        spawnExplosion3D(sh.mesh.position);
+        showToast('💥💣 ¡BUM!');
       }
       if (hit || sh.life <= 0) { scene.remove(sh.mesh); shells3D.splice(i, 1); }
     }
@@ -3407,6 +3502,7 @@
     finishEl.classList.add('show');
   }
 
+  let screenFlashTimer = 0;
   function updateCameraForPlayer(p, cam, dt) {
     const fr = getTrackFrame(p.s / trackLength);
     const kartPos = p.kart.root.position;
@@ -3416,6 +3512,11 @@
     if (!p.camInit) { p.camPos.copy(desired); p.camInit = true; }
     else p.camPos.lerp(desired, Math.min(1, dt * 8.5));
     cam.position.copy(p.camPos);
+    if (p.shakeTimer > 0) {
+      const amp = p.shakeTimer * 2.2;
+      cam.position.x += (Math.random() - 0.5) * amp;
+      cam.position.y += (Math.random() - 0.5) * amp;
+    }
     const lookTarget = kartPos.clone().addScaledVector(fr.tan, 12);
     lookTarget.y += 1.8;
     cam.lookAt(lookTarget);
@@ -3426,6 +3527,10 @@
 
   function drawOverlayFX() {
     fxCtx.clearRect(0, 0, W, H);
+    if (screenFlashTimer > 0) {
+      fxCtx.fillStyle = `rgba(255, 250, 200, ${Math.min(0.65, screenFlashTimer * 1.8)})`;
+      fxCtx.fillRect(0, 0, W, H);
+    }
     if (!players.length || state === 'menu') return;
 
     // Speed lines on boost
