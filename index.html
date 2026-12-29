@@ -178,11 +178,18 @@
   .racer-avatar {
     width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
     font-size: 26px; flex-shrink: 0; overflow: hidden; position: relative;
-    animation: iconBob 2.4s ease-in-out infinite;
+    animation: avatarIdle 2.1s ease-in-out infinite;
     box-shadow: 0 0 16px rgba(0,245,212,0.35), inset 0 0 10px rgba(255,255,255,0.25);
     border: 2px solid rgba(255,255,255,0.35);
   }
+  .racer-card:nth-child(even) .racer-avatar { animation-delay: 0.55s; }
+  .racer-card.sel-p1 .racer-avatar, .racer-card.sel-p2 .racer-avatar, .racer-card.sel-both .racer-avatar {
+    animation: avatarCheer 0.72s ease-in-out infinite;
+    border-color: var(--gold);
+  }
   .racer-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  @keyframes avatarIdle { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.05); } }
+  @keyframes avatarCheer { 0%,100% { transform: translateY(0) rotate(-4deg) scale(1.05); } 50% { transform: translateY(-6px) rotate(4deg) scale(1.1); } }
   @keyframes iconBob { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.06); } }
   .racer-info { flex: 1; min-width: 0; z-index: 1; }
   .racer-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1034,10 +1041,11 @@
   resize();
 
   const SEG_LEN = 200, ROAD_W = 2200, CAM_H = 1050, DRAW_DIST = 145, TOTAL_LAPS = 3;
-  let segments = [], trackLen = 0;
+  let segments = [], trackLen = 0, dxMapPts = [];
 
   function buildTrack(track) {
     segments = [];
+    dxMapPts = [];
     const addSeg = (curve, y) => {
       const n = segments.length;
       segments.push({
@@ -1055,13 +1063,60 @@
       for (let i = 0; i < l; i++) { const t = 1 - i/l; addSeg(curve*t*t, sy + (ey - sy) * (0.5 - 0.5*Math.cos(Math.PI*((e+h+i)/tot)))); }
     };
 
-    addRoad(20, 35, 20, 0, 0);
-    addRoad(25, 50, 25, track.id === 'rainbow' ? 4.6 : 3.2, 22);
-    addRoad(20, 40, 20, -3.5, -18);
-    addRoad(25, 55, 25, 3.8, 26);
-    addRoad(20, 45, 20, -4.0, -28);
-    addRoad(20, 40, 20, 2.5, 14);
-    addRoad(20, 35, 20, 0, 0);
+    // 5 distinct realistic curved circuits (straights, S-curves, chicanes, hairpins & hills!)
+    if (track.id === 'meadow') {
+      addRoad(15, 30, 15, 0, 0);
+      addRoad(18, 38, 18, 3.6, 18);
+      addRoad(12, 22, 12, 0, 0);
+      addRoad(18, 34, 18, -3.2, -16);
+      addRoad(16, 40, 16, 4.2, 20);
+      addRoad(12, 24, 12, 0, 0);
+      addRoad(18, 32, 18, -3.8, -22);
+      addRoad(15, 28, 15, 3.0, 12);
+      addRoad(15, 25, 15, 0, 0);
+    } else if (track.id === 'professions') {
+      addRoad(18, 32, 18, 0, 0);
+      addRoad(14, 24, 14, 4.8, 12);
+      addRoad(10, 18, 10, 0, 0);
+      addRoad(14, 24, 14, -4.6, -12);
+      addRoad(12, 22, 12, 4.2, 16);
+      addRoad(14, 26, 14, 0, 0);
+      addRoad(16, 32, 16, 4.5, 18);
+      addRoad(12, 20, 12, -3.8, -18);
+      addRoad(16, 26, 16, 4.0, 10);
+      addRoad(15, 24, 15, 0, 0);
+    } else if (track.id === 'neon') {
+      addRoad(18, 34, 18, 0, 0);
+      addRoad(22, 44, 22, 2.8, 22);
+      addRoad(14, 24, 14, 0, 0);
+      addRoad(18, 36, 18, -3.6, -18);
+      addRoad(18, 42, 18, 4.2, 26);
+      addRoad(14, 24, 14, 0, 0);
+      addRoad(16, 28, 16, -4.8, -24);
+      addRoad(16, 32, 16, 3.8, 16);
+      addRoad(14, 22, 14, 0, 0);
+    } else if (track.id === 'universe') {
+      addRoad(14, 28, 14, 0, 0);
+      addRoad(18, 32, 18, 4.6, 26);
+      addRoad(12, 18, 12, -4.2, -22);
+      addRoad(14, 24, 14, 4.8, 28);
+      addRoad(12, 20, 12, 0, 0);
+      addRoad(18, 34, 18, -4.5, -26);
+      addRoad(18, 36, 18, 4.4, 24);
+      addRoad(14, 24, 14, -3.8, -18);
+      addRoad(14, 22, 14, 3.5, 10);
+      addRoad(14, 22, 14, 0, 0);
+    } else {
+      addRoad(18, 36, 18, 0, 0);
+      addRoad(24, 46, 24, 3.4, 30);
+      addRoad(14, 22, 14, 0, 0);
+      addRoad(16, 30, 16, -5.0, -26);
+      addRoad(18, 38, 18, 4.4, 32);
+      addRoad(14, 24, 14, 0, 0);
+      addRoad(18, 34, 18, -4.2, -28);
+      addRoad(18, 38, 18, 4.8, 24);
+      addRoad(14, 26, 14, 0, 0);
+    }
 
     const lastY = segments[segments.length - 1].p2.world.y;
     for (let i = 0; i < 40; i++) {
@@ -1070,6 +1125,21 @@
       if (idx + 1 < segments.length) segments[idx + 1].p1.world.y = segments[idx].p2.world.y;
     }
     trackLen = segments.length * SEG_LEN;
+
+    // Build real closed 2D minimap geometry from segment curves (not a fake oval!)
+    {
+      let th = -Math.PI / 2, px = 0, py = 0;
+      const raw = [];
+      for (let i = 0; i < segments.length; i++) {
+        if (i % 3 === 0) raw.push({ x: px, y: py });
+        th += segments[i].curve * 0.011;
+        px += Math.cos(th);
+        py += Math.sin(th);
+      }
+      const ex = px - raw[0].x, ey = py - raw[0].y;
+      const N = raw.length;
+      dxMapPts = raw.map((pt, i) => ({ x: pt.x - ex * (i / N), y: pt.y - ey * (i / N) }));
+    }
 
     for (let i = 15; i < segments.length - 10; i++) {
       if (i % 90 === 35) segments[i].boost = true;
@@ -1722,36 +1792,54 @@
 
     ctx.shadowBlur = 0;
 
-    // 9. Realistic 3D-Style Pilot (Racing Suit, Shoulders, Helmet/Visor/Hair & Dynamic Lean — matches 3D version!)
-    const leanX = tilt * w * 0.08 + Math.sin(now * 0.004) * w * 0.012;
-    const headY = -h * 0.86 + Math.sin(now * 0.008) * h * 0.025;
+    // 9. Lively Animated Pilot (Strong Lean, Gloved Arms on Turning Wheel, Engine Bounce & Turbo Cheer!)
+    const bobSpeed = (isBoost || isStar) ? 0.018 : 0.008;
+    const leanX = tilt * w * 0.16 + Math.sin(now * 0.0055) * w * 0.025;
+    const headY = -h * 0.87 + Math.sin(now * bobSpeed) * h * 0.045;
+    const wheelY = -h * 0.54;
     // Seat back
     ctx.fillStyle = '#181e34';
     ctx.beginPath(); ctx.roundRect(-w * 0.24, -h * 0.66, w * 0.48, h * 0.32, w * 0.09); ctx.fill();
-    // Driver racing suit shoulders + arms gripping wheel
+    // Steering wheel turning with driver input
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.5, w * 0.032);
+    ctx.beginPath(); ctx.ellipse(leanX * 0.4, wheelY, w * 0.16, h * 0.1, tilt * 0.55, 0, Math.PI * 2); ctx.stroke();
+    // Driver racing suit shoulders
     ctx.fillStyle = useProfeImg ? '#f8fafc' : bodyCol;
-    ctx.beginPath(); ctx.ellipse(leanX, -h * 0.56, w * 0.26, h * 0.2, 0, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(leanX, -h * 0.56, w * 0.27, h * 0.21, tilt * 0.18, Math.PI, 0); ctx.fill();
     ctx.strokeStyle = '#11162a'; ctx.lineWidth = Math.max(1.5, w * 0.02); ctx.stroke();
     ctx.fillStyle = accent;
     ctx.fillRect(leanX - w * 0.06, -h * 0.72, w * 0.12, h * 0.2);
-    // Racing helmet / shaded head
+    // Arms & white racing gloves gripping wheel (left arm raises to cheer on Boost/Star!)
+    ctx.strokeStyle = useProfeImg ? '#f8fafc' : bodyCol; ctx.lineWidth = Math.max(2, w * 0.065); ctx.lineCap = 'round';
+    const cheerLift = (isBoost || isStar) ? -h * 0.55 - Math.abs(Math.sin(now * 0.02)) * h * 0.22 : 0;
+    const lHandX = leanX - w * 0.16 + ((isBoost || isStar) ? -w * 0.08 : 0);
+    const lHandY = wheelY + cheerLift + tilt * h * 0.06;
+    const rHandX = leanX + w * 0.16;
+    const rHandY = wheelY - tilt * h * 0.06;
+    ctx.beginPath(); ctx.moveTo(leanX - w * 0.2, -h * 0.62); ctx.lineTo(lHandX, lHandY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(leanX + w * 0.2, -h * 0.62); ctx.lineTo(rHandX, rHandY); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(lHandX, lHandY, Math.max(2, w * 0.048), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(rHandX, rHandY, Math.max(2, w * 0.048), 0, Math.PI * 2); ctx.fill();
+    // Racing helmet / shaded head turning with lean
     const hr = w * 0.25;
-    const hGrad = ctx.createRadialGradient(leanX - hr * 0.3, headY - hr * 0.3, hr * 0.15, leanX, headY, hr);
+    const hx = leanX * 1.15;
+    const hGrad = ctx.createRadialGradient(hx - hr * 0.3, headY - hr * 0.3, hr * 0.15, hx, headY, hr);
     hGrad.addColorStop(0, '#ffffff');
     hGrad.addColorStop(0.35, useProfeImg ? '#5c2d16' : bodyCol);
     hGrad.addColorStop(1, '#11162a');
     ctx.fillStyle = hGrad;
-    ctx.beginPath(); ctx.arc(leanX, headY, hr, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx, headY, hr, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(1.5, w * 0.022); ctx.stroke();
-    // Racing helmet stripe & aerodynamic rear vent / ponytail
+    // Racing helmet stripe & aerodynamic shine
     ctx.fillStyle = accent;
-    ctx.fillRect(leanX - hr * 0.22, headY - hr * 0.96, hr * 0.44, hr * 1.4);
+    ctx.fillRect(hx - hr * 0.22 + tilt * hr * 0.22, headY - hr * 0.96, hr * 0.44, hr * 1.4);
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.beginPath(); ctx.ellipse(leanX - hr * 0.28, headY - hr * 0.35, hr * 0.24, hr * 0.12, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hx - hr * 0.28, headY - hr * 0.35, hr * 0.24, hr * 0.12, -0.4, 0, Math.PI * 2); ctx.fill();
     if (isAR) {
       ctx.strokeStyle = 'rgba(0, 245, 212, 0.78)';
       ctx.lineWidth = Math.max(1.5, w * 0.025);
-      ctx.beginPath(); ctx.arc(leanX, headY, hr * 1.24, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, headY, hr * 1.24, 0, Math.PI * 2); ctx.stroke();
     }
 
     // Floating Name Tag for rivals when close
@@ -1767,39 +1855,50 @@
   }
 
   function drawMinimap(vx, vw, vh) {
-    const mapR = numPlayers === 2 ? 36 : 48;
-    const cx = vx + vw - mapR - 22;
-    const cy = 96 + mapR;
+    if (!dxMapPts.length) return;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const pt of dxMapPts) {
+      if (pt.x < minX) minX = pt.x; if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y; if (pt.y > maxY) maxY = pt.y;
+    }
+    const size = numPlayers === 2 ? 92 : 114, pad = 14;
+    const ox = vx + vw - size - 18, oy = 82;
+    const scale = (size - pad * 2) / Math.max(1, Math.max(maxX - minX, maxY - minY));
+    const cxOff = (size - (maxX - minX) * scale) / 2;
+    const cyOff = (size - (maxY - minY) * scale) / 2;
+    const toMap = pt => ({ mx: ox + cxOff + (pt.x - minX) * scale, my: oy + cyOff + (pt.y - minY) * scale });
+    const ptForZ = z => dxMapPts[Math.floor((((z / Math.max(1, trackLen)) % 1 + 1) % 1) * dxMapPts.length) % dxMapPts.length];
+
     ctx.save();
-    ctx.fillStyle = 'rgba(9, 13, 31, 0.72)';
-    ctx.strokeStyle = 'rgba(0, 245, 212, 0.45)';
+    ctx.fillStyle = 'rgba(9, 13, 31, 0.76)';
+    ctx.strokeStyle = 'rgba(0, 245, 212, 0.55)';
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, mapR + 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(ox, oy, size, size, 16); ctx.fill(); ctx.stroke();
 
-    // Draw oval/circuit loop
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = 6;
+    // Real curved circuit polyline!
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 5; ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.ellipse(cx, cy, mapR * 0.85, mapR * 0.68, -0.25, 0, Math.PI * 2);
-    ctx.stroke();
+    dxMapPts.forEach((pt, i) => { const m = toMap(pt); if (i === 0) ctx.moveTo(m.mx, m.my); else ctx.lineTo(m.mx, m.my); });
+    ctx.closePath(); ctx.stroke();
 
-    // Draw AI dots
+    // Golden Start/Finish marker
+    const sf = toMap(dxMapPts[0]);
+    ctx.fillStyle = '#ffd43b'; ctx.fillRect(sf.mx - 3.5, sf.my - 3.5, 7, 7);
+
+    // Draw AI dots on real circuit
     aiKarts.forEach(ai => {
-      const ang = (ai.z / Math.max(1, trackLen)) * Math.PI * 2 - Math.PI / 2;
-      const mx = cx + Math.cos(ang) * mapR * 0.85;
-      const my = cy + Math.sin(ang) * mapR * 0.68;
+      const m = toMap(ptForZ(ai.z));
       ctx.fillStyle = ai.color;
-      ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(m.mx, m.my, 3.5, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Draw Player dots
+    // Draw Player dots on real circuit
     players.forEach(pl => {
-      const ang = (pl.z / Math.max(1, trackLen)) * Math.PI * 2 - Math.PI / 2;
-      const mx = cx + Math.cos(ang) * mapR * 0.85;
-      const my = cy + Math.sin(ang) * mapR * 0.68;
+      const m = toMap(ptForZ(pl.z));
       ctx.fillStyle = pl.idx === 0 ? '#00f5d4' : '#ff2e93';
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(m.mx, m.my, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
     ctx.restore();
   }
